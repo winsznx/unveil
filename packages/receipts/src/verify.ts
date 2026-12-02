@@ -1,4 +1,5 @@
-import { verifyMessage } from "@qorechain/qoresign";
+import { mldsa87 } from "@qorechain/pqc";
+import { fromBase64, messagePqSignBytes, verifyMessage } from "@qorechain/qoresign";
 import { envelopeHash, fileDigest, openPackage, type OpenedPackage } from "@unveil/crypto";
 import type { AnchorCheck, AnchorExpectation } from "@unveil/qorechain";
 import {
@@ -166,6 +167,13 @@ async function checkSignatures(f: Findings, deps: ChainReader, item: AnyChecked)
         verifyMessage({ chainId: CHAIN_ID, signer: address, data, signature, pqPublicKey, requirePq: true });
       } catch (err) {
         f.invalid(field, `${item.label}: the signature by ${address} does not verify (${errText(err)}).`);
+        return;
+      }
+      // A second, independent check of the ML-DSA-87 layer with the qorechain-pqc
+      // kit, over the exact domain-separated bytes QoreSign defines.
+      const pq = signature.pq ? fromBase64(signature.pq.signature) : undefined;
+      if (!pq || !mldsa87.verify(pqPublicKey, messagePqSignBytes(CHAIN_ID, data), pq)) {
+        f.invalid(field, `${item.label}: the ML-DSA-87 signature by ${address} fails the independent qorechain-pqc check.`);
       }
     }),
   );
