@@ -11,6 +11,8 @@ services:
       postgres: { condition: service_healthy }
     networks: [internal]
     restart: "no"
+    healthcheck:
+      disable: true
 
   unveil-api:
     image: unveil-api:latest
@@ -32,6 +34,8 @@ services:
     networks: [internal]
     restart: unless-stopped
     mem_limit: 512m
+    healthcheck:
+      disable: true
 
   postgres:
     image: postgres:17.6-alpine
