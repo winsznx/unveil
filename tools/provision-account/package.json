@@ -1,0 +1,12 @@
+{
+  "name": "@unveil/provision-account",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "typecheck": "tsc -p tsconfig.json" },
+  "dependencies": {
+    "@unveil/qorechain": "workspace:*",
+    "@unveil/shared": "workspace:*",
+    "cosmjs-types": "0.11.0"
+  }
+}
