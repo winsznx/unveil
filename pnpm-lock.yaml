@@ -242,6 +242,9 @@ importers:
       '@tanstack/react-query':
         specifier: 5.108.4
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
+      '@unveil/client':
+        specifier: workspace:*
+        version: link:../../packages/client
       '@unveil/crypto':
         specifier: workspace:*
         version: link:../../packages/crypto
@@ -322,6 +325,24 @@ importers:
       '@types/pg':
         specifier: 8.23.1
         version: 8.23.1
+
+  packages/client:
+    dependencies:
+      '@qorechain/qoreseal':
+        specifier: 0.1.0
+        version: 0.1.0
+      '@qorechain/qoresign':
+        specifier: 0.2.0
+        version: 0.2.0
+      '@unveil/crypto':
+        specifier: workspace:*
+        version: link:../crypto
+      '@unveil/qorechain':
+        specifier: workspace:*
+        version: link:../qorechain
+      '@unveil/shared':
+        specifier: workspace:*
+        version: link:../shared
 
   packages/crypto:
     dependencies:
@@ -410,6 +431,30 @@ importers:
       zod:
         specifier: 4.6.7
         version: 4.6.7
+
+  tests/live:
+    dependencies:
+      '@qorechain/qoreseal':
+        specifier: 0.1.0
+        version: 0.1.0
+      '@qorechain/qoresign':
+        specifier: 0.2.0
+        version: 0.2.0
+      '@unveil/client':
+        specifier: workspace:*
+        version: link:../../packages/client
+      '@unveil/crypto':
+        specifier: workspace:*
+        version: link:../../packages/crypto
+      '@unveil/qorechain':
+        specifier: workspace:*
+        version: link:../../packages/qorechain
+      '@unveil/receipts':
+        specifier: workspace:*
+        version: link:../../packages/receipts
+      '@unveil/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
 
   tools/provision-account:
     dependencies:

@@ -2,6 +2,7 @@ packages:
   - apps/*
   - packages/*
   - tools/*
+  - tests/live
 allowBuilds:
   esbuild: true
   sharp: true

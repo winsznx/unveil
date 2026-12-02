@@ -1,0 +1,15 @@
+{
+  "name": "@unveil/live-tests",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@qorechain/qoreseal": "0.1.0",
+    "@qorechain/qoresign": "0.2.0",
+    "@unveil/client": "workspace:*",
+    "@unveil/crypto": "workspace:*",
+    "@unveil/qorechain": "workspace:*",
+    "@unveil/receipts": "workspace:*",
+    "@unveil/shared": "workspace:*"
+  }
+}
