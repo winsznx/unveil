@@ -1,0 +1,28 @@
+# Internal material never leaves this machine
+internal/
+.planning/
+*.mp4
+*.mov
+*.webm
+
+# Secrets and key material
+.env
+.env.*
+!.env.example
+*.vault.json
+*.unveil-vault
+vault-*.json
+live-keys/
+tests/live/.accounts*
+
+# Build output and dependencies
+node_modules/
+.next/
+dist/
+coverage/
+.turbo/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.DS_Store
+*.log
