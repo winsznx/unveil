@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+!.env.example
+internal
+**/node_modules
+**/.next
+**/*.tsbuildinfo
+coverage
+test-results
+playwright-report
+*.mp4
+*.mov
+*.webm

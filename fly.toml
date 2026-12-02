@@ -1,0 +1,40 @@
+app = "unveil-disclosure"
+primary_region = "ams"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[deploy]
+  release_command = "node --import tsx packages/db/src/migrate.ts"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "3000"
+  API_PORT = "4000"
+  CHAIN_ID = "qorechain-diana"
+  NEXT_PUBLIC_CHAIN_ID = "qorechain-diana"
+  QORE_REST_URL = "https://api-testnet.qore.host"
+  QORE_SECONDARY_REST_URL = "https://api-testnet-2.qore.host"
+  QORE_RPC_URL = "https://rpc-testnet.qore.host"
+  S3_REGION = "auto"
+  S3_FORCE_PATH_STYLE = "false"
+  DEMO_MODE = "true"
+  LOG_LEVEL = "info"
+  TRUST_PROXY = "true"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "off"
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "40s"
+    method = "GET"
+    path = "/api/v1/health/live"
+
+[[vm]]
+  size = "shared-cpu-2x"
+  memory = "2gb"

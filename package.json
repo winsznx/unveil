@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.16.1",
-  "engines": { "node": ">=24 <25" },
+  "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "pnpm -r --filter ./apps/* build",
@@ -16,7 +18,8 @@
     "db:migrate": "pnpm --filter @unveil/db migrate",
     "storage:init": "pnpm --filter @unveil/api storage:init",
     "verify-receipt": "node --import tsx tools/verify-receipt/src/cli.ts",
-    "provision-account": "node --import tsx tools/provision-account/src/cli.ts"
+    "provision-account": "node --import tsx tools/provision-account/src/cli.ts",
+    "start": "node scripts/start.mjs"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
