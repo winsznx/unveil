@@ -17,7 +17,7 @@ const median = (xs) => {
 mkdirSync("apps/web/public/evidence", { recursive: true });
 writeFileSync(
   "apps/web/public/evidence/live-evidence.json",
-  JSON.stringify({ generatedAt: ev.generatedAt, chainId: ev.chainId, origin: ev.origin, passed: ev.passed, total: ev.total, cases: ev.cases, timingsMs: ev.timingsMs }, null, 2),
+  JSON.stringify({ generatedAt: ev.generatedAt, chainId: ev.chainId, origin: ev.origin, videoUrl: process.env.VIDEO_URL || undefined, passed: ev.passed, total: ev.total, cases: ev.cases, timingsMs: ev.timingsMs }, null, 2),
 );
 
 const rows = ev.cases
