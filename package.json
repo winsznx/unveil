@@ -22,7 +22,12 @@
     "start": "node scripts/start.mjs"
   },
   "devDependencies": {
+    "@scure/base": "2.4.0",
     "@types/node": "24.19.4",
+    "@unveil/api": "workspace:*",
+    "@unveil/db": "workspace:*",
+    "@unveil/shared": "workspace:*",
+    "drizzle-orm": "0.45.4",
     "fast-check": "4.11.0",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
