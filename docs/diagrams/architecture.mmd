@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph Device["Participant browser"]
+    UI["Next.js workspace"]
+    QX["QoreX wallet"]
+    V["Encrypted key vault"]
+    C["QoreSeal and QoreSign"]
+  end
+  subgraph Service["Unveil service, no plaintext"]
+    API["Fastify API"]
+    W["Chain worker"]
+    DB[("Postgres metadata")]
+    S3[("Ciphertext bucket")]
+  end
+  subgraph Diana["QoreChain Diana"]
+    REG["Key registries"]
+    TX["Hybrid-signed transactions"]
+  end
+  UI --- QX
+  UI --- V
+  UI --- C
+  UI --> API
+  API --> DB
+  API --> S3
+  W --> DB
+  C -->|"read keys"| REG
+  C -->|"sign and send"| TX
+  W -->|"inspect"| TX

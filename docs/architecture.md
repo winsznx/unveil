@@ -2,36 +2,12 @@
 
 Unveil keeps research plaintext and private keys on the participant's device. The service routes ciphertext and signed metadata; Diana holds public commitments.
 
-```mermaid
-flowchart TD
-  subgraph Device["Participant browser"]
-    UI["Next.js workspace"]
-    QX["QoreX wallet"]
-    V["Encrypted key vault"]
-    C["QoreSeal and QoreSign"]
-  end
-  subgraph Service["Unveil service, no plaintext"]
-    API["Fastify API"]
-    W["Chain worker"]
-    DB[("Postgres metadata")]
-    S3[("Ciphertext bucket")]
-  end
-  subgraph Diana["QoreChain Diana"]
-    REG["Key registries"]
-    TX["Hybrid-signed transactions"]
-  end
-  UI --> QX
-  UI --> V
-  UI --> C
-  UI -->|"same-origin HTTPS"| API
-  API --> DB
-  API --> S3
-  W --> DB
-  C -.->|"read keys"| REG
-  C -->|"sign and broadcast"| TX
-  W -->|"inspect"| TX
-  VER["Receipt verifier"] -.-> TX
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/arch-dark.svg">
+  <img alt="Unveil architecture: participant browser, metadata-only service and QoreChain Diana" src="images/arch-light.svg" width="900">
+</picture>
+
+Diagram source: [`diagrams/architecture.mmd`](diagrams/architecture.mmd).
 
 ## Components
 

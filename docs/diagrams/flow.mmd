@@ -1,0 +1,17 @@
+flowchart TD
+  A["Researcher fills the form and attaches files"]
+  B["Browser re-reads every recipient key on Diana"]
+  C["Browser seals the package with QoreSeal hybrid"]
+  D["Service stores the ciphertext only"]
+  E["Submission signed and anchored on Diana"]
+  F["Reviewer downloads and checks every digest"]
+  G["Reviewer decrypts and signs for this exact version"]
+  H["Acknowledgement anchored on Diana"]
+  I["Anyone verifies the receipt, no upload"]
+  A --> B --> C --> D --> E --> F --> G --> H --> I
+  classDef device fill:#E5F0EE,stroke:#145B53,color:#14232E
+  classDef service fill:#F3F6F7,stroke:#7D8F9C,color:#14232E
+  classDef chain fill:#FBF0DF,stroke:#935A10,color:#14232E
+  class A,B,C,F,G device
+  class D service
+  class E,H,I chain

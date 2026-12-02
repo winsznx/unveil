@@ -46,33 +46,14 @@ Unveil encrypts each version on the researcher's device to recipient keys regist
 
 ## How it works
 
-```mermaid
-flowchart TD
-  subgraph R["Researcher browser"]
-    R1["Fill form, attach files"] --> R2["Check recipient keys"]
-    R2 --> R3["Seal with QoreSeal hybrid"]
-    R3 --> R4["Sign submission"]
-  end
-  subgraph S["Unveil service"]
-    S1["Store ciphertext only"]
-    S2["Confirm anchor, record version"]
-  end
-  subgraph Q["QoreChain Diana"]
-    Q1["ML-KEM and ML-DSA registries"]
-    Q2["Hybrid-signed anchor tx"]
-  end
-  subgraph T["Reviewer browser"]
-    T1["Download, check digest"] --> T2["Decrypt, verify files"]
-    T2 --> T3["Sign acknowledgement"]
-  end
-  R2 -.-> Q1
-  R3 --> S1
-  R4 --> Q2
-  Q2 --> S2
-  S1 --> T1
-  T3 --> Q2
-  V["Anyone: verify a receipt"] -.-> Q2
-```
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.svg">
+  <img alt="Unveil flow: the researcher's browser seals a version, the service stores ciphertext, Diana anchors the submission and acknowledgement, and anyone can verify the receipt" src="docs/images/flow-light.svg" width="420">
+</picture>
+</p>
+
+Green steps run on a participant's device, grey on the Unveil service, amber on QoreChain Diana. Diagram source: [`docs/diagrams/flow.mmd`](docs/diagrams/flow.mmd).
 
 1. A research office publishes a signed roster of recipients. Each recipient's ML-KEM-1024 key is in the QoreChain KEM registry and bound to their account by a recipient card signed under both account keys.
 2. The researcher completes the form and attaches files. The browser builds a canonical package whose salted SHA3-256 manifest digest is the version identity.
