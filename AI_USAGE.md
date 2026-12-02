@@ -15,7 +15,7 @@ Unveil was built with AI assistance during the Build Before Q-Day fest. The prod
 
 ## Demo video
 
-The demo video was produced by Claude Code from real footage of the production deployment: a script drove headless Chrome through the DevTools protocol (signing in with short-lived test sessions, restoring a test encryption account, opening a real disclosure, verifying a real receipt) and recorded the screen. The narration is the macOS text-to-speech voice "Samantha", and ffmpeg assembled the file. No footage is simulated; QoreX wallet approval screens are not shown because the browser automation cannot drive the extension.
+The demo video was produced by Claude Code from real footage of the production deployment: a script drove headless Chrome through the DevTools protocol (signing in with short-lived test sessions, restoring a test encryption account, opening a real disclosure, verifying a real receipt) and recorded the screen. The narration is synthetic: Cartesia Sonic 3 text-to-speech with the "Zander" voice, chosen by the project owner's request for a calm read, loudness-normalized and assembled with ffmpeg. No footage is simulated; QoreX wallet approval screens are not shown because the browser automation cannot drive the extension.
 
 ## How the AI work was checked
 
