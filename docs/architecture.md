@@ -37,6 +37,9 @@ Diagram source: [`diagrams/architecture.mmd`](diagrams/architecture.mmd).
 | Statement signatures | `signMessage`, `verifyMessage`, `verifyMessageWithChain` | `packages/qorechain/src/statements.ts`, `apps/api/src/signed.ts` |
 | QoreX sign-in | `window.qorex.native.signArbitrary` (message-signing-v1) | `apps/web/src/lib/qorex.ts`, `apps/api/src/routes/auth.ts` |
 | Anchor verification | `inspectTransaction` (memo, signer, PQ layer, tier) | `packages/qorechain/src/chain.ts` |
+| Fee rate | `@qorechain/sdk` `fetchMinGasPriceUqor`, `MIN_GAS_PRICE_FLOOR_UQOR` | `packages/qorechain/src/tx.ts` |
+| Independent ML-DSA-87 check in receipts | `@qorechain/pqc` `mldsa87.verify` over QoreSign `messagePqSignBytes` | `packages/receipts/src/verify.ts` |
+| Funding the encryption account from QoreX | `@qorechain/wallet-adapter` `qorexSignAndBroadcast`, `isQorexRejection` | `apps/web/src/app/setup/account/page.tsx` |
 
 ## Signed records and anchors
 

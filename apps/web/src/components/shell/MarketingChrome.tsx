@@ -52,7 +52,7 @@ export function MarketingFooter(): ReactElement {
       <div>
         <h3>Project</h3>
         <a href={SOURCE_URL} rel="noopener noreferrer">Source code</a>
-        <Link href="/demo#video">Demo video</Link>
+        <a href="https://youtu.be/eRvWRMi7pY4" rel="noopener noreferrer">Demo video</a>
         <Link href="/status">Network status</Link>
       </div>
     </div>

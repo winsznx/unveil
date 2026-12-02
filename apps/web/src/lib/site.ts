@@ -17,7 +17,7 @@ export const FOOTER_LINKS: readonly FooterLink[] = [
   { href: "/privacy", label: "Privacy" },
   { href: "/docs", label: "Documentation" },
   { href: SOURCE_URL, label: "Source code", external: true },
-  { href: "/demo#video", label: "Demo video" },
+  { href: "https://youtu.be/eRvWRMi7pY4", label: "Demo video", external: true },
   { href: "/status", label: "Network status" },
 ];
 

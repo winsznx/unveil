@@ -15,7 +15,7 @@ This is a testnet demonstration, not a patent filing service or an audited produ
 
 <p>
   <a href="https://unveil-disclosure.vercel.app"><b>Live app</b></a> ·
-  <a href="https://unveil-disclosure.vercel.app/demo#video"><b>Demo video</b></a> ·
+  <a href="https://youtu.be/eRvWRMi7pY4"><b>Demo video (73 s)</b></a> ·
   <a href="https://unveil-disclosure.vercel.app/verify"><b>Verify a receipt</b></a> ·
   <a href="docs/verification.md"><b>Live Diana evidence: 20 of 20 passed</b></a> ·
   <a href="docs/architecture.md"><b>Architecture</b></a>
@@ -79,11 +79,11 @@ Each requirement maps to the code that implements it and a Diana transaction fro
 | Area | Capability |
 |---|---|
 | Encryption | QoreSeal 0.1.0 hybrid envelopes to keys from the Diana KEM registry; hybrid mode enforced on seal and open |
-| Identity | QoreX sign-in with hybrid ML-DSA-87 message signatures; dedicated encryption account linked by two anchored signatures |
+| Identity | QoreX sign-in with hybrid ML-DSA-87 message signatures; dedicated encryption account linked by two anchored signatures and funded from QoreX through the wallet adapter |
 | Versioning | Immutable versions, parent digest links, latest-version checks at signing and at finalization |
 | Review | Assignment, encrypted comments and revision requests, re-sealed access grants, close and reopen |
 | Office governance | Signed root and roster chain anchored on Diana, invitations, removal that stops future access |
-| Receipts | Portable receipt, browser and CLI verifier with valid, invalid, inconclusive and not-checked results |
+| Receipts | Portable receipt, browser and CLI verifier with valid, invalid, inconclusive and not-checked results, plus an independent `qorechain-pqc` check of every ML-DSA-87 signature |
 | Key lifecycle | Encrypted on-device vault, verified backup, KEM key rotation that keeps older versions readable |
 | Exports | Readable PDF, canonical package and receipt, generated on the device |
 | Service | Metadata-only API, ciphertext-only storage, append-only history, chain reconciliation worker |
@@ -198,7 +198,7 @@ docs/           architecture, threat model, API, operations, verification
 
 ## Contributing and security
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md). Open-source libraries used include the QoreChain kits (`@qorechain/qoreseal`, `@qorechain/qoresign`, and `@qorechain/pqc` through them), CosmJS, noble and scure, Next.js, Fastify, Drizzle, fflate and pdf-lib.
+See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md). Open-source libraries used include the QoreChain kits (`@qorechain/qoreseal`, `@qorechain/qoresign`, `@qorechain/sdk`, `@qorechain/pqc` and `@qorechain/wallet-adapter`), CosmJS, noble and scure, Next.js, Fastify, Drizzle, fflate and pdf-lib.
 
 An acknowledgement confirms receipt of an exact version. It is not patent filing, ownership, inventorship or approval.
 
