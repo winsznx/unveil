@@ -1,0 +1,37 @@
+{
+  "name": "@unveil/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "node --import tsx src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "storage:init": "node --import tsx src/storage-init.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1184.0",
+    "@fastify/cookie": "11.1.5",
+    "@fastify/helmet": "13.2.0",
+    "@fastify/rate-limit": "11.3.0",
+    "@qorechain/qoresign": "0.2.0",
+    "@unveil/db": "workspace:*",
+    "@unveil/qorechain": "workspace:*",
+    "@unveil/receipts": "workspace:*",
+    "@unveil/shared": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "fastify": "5.12.8",
+    "pg": "8.23.1",
+    "tsx": "4.23.15",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1"
+  },
+  "exports": {
+    "./finalize": "./src/finalize.ts",
+    "./context": "./src/context.ts",
+    "./config": "./src/config.ts"
+  }
+}

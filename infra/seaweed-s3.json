@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "unveil-dev",
+      "credentials": [{ "accessKey": "unveil-dev", "secretKey": "unveil-dev-only-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}
