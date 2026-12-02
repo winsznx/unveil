@@ -133,7 +133,7 @@ export function buildFixture(options: FixtureOptions = {}): Fixture {
   const link = (dedicated: DedicatedAccount, qorex: DedicatedAccount, height: number) => {
     const linkId = randomUuid();
     const statement: StatementOf<"account-link"> = {
-      ...header(dedicated, linkId),
+      ...header(qorex, linkId),
       action: "account-link",
       body: { linkId, qorexAddress: qorex.address, dedicatedAddress: dedicated.address, challengeId: randomUuid() },
     };

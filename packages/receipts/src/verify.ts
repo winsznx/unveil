@@ -127,7 +127,9 @@ function inspectStatement<A extends AnchoredAction>(f: Findings, item: Item<A>):
   if (!parsed.success) return fail(`signed statement does not match the statement schema (${issuesText(parsed.error.issues)}).`);
   const statement = parsed.data;
   if (statement.chainId !== CHAIN_ID) return fail(`statement is for chain ${statement.chainId}, not ${CHAIN_ID}.`);
-  if (statement.actorAddress !== anchor.signer) return fail("the anchor transaction was sent by a different account than the statement's actor.");
+  // An account link is made by the QoreX identity but anchored by the dedicated account it links, because only that account signs Unveil transactions.
+  const expectedSender = statement.action === "account-link" ? statement.body.dedicatedAddress : statement.actorAddress;
+  if (expectedSender !== anchor.signer) return fail("the anchor transaction was sent by a different account than the one that must anchor this statement.");
 
   const signers = signed.signatures.map((s) => s.address);
   if (!sameMembers(signers, requiredSigners(statement))) return fail("the statement is not signed by exactly the accounts it requires.");
