@@ -4,10 +4,12 @@ import { CheckCircle2, Circle, Download, ExternalLink, RefreshCw, Upload } from 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
+import { isQorexRejection, qorexSignAndBroadcast } from "@qorechain/wallet-adapter";
 import { linkAccount, publishCard } from "@unveil/client";
+import { MsgSend } from "cosmjs-types/cosmos/bank/v1beta1/tx";
 import { parseVaultFile } from "@unveil/crypto";
 import { accountState, balance, kemStatus, pqStatus, registerKemKey, registerPqKey, waitForCommit } from "@unveil/qorechain";
-import { toHex } from "@unveil/shared";
+import { CHAIN_ID, FEE_DENOM, toHex } from "@unveil/shared";
 import { PublicPage } from "@/components/shell/PublicPage";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -216,13 +218,45 @@ function Checklist() {
         </Step>
         <Step done={!!chain?.funded && (chain?.balance ?? 0n) >= MIN_BALANCE} title="Fund with test QOR">
           <p className="text-sm text-muted">
-            Send at least 0.5 test QOR to the encryption account address above from QoreX, or claim from the faucet. Current balance:{" "}
+            Fund the encryption account with a hybrid-signed transfer from your QoreX account, or send test QOR from the faucet. Current balance:{" "}
             <span className="tabular-nums font-medium text-ink">{chain ? `${(Number(chain.balance) / 1e6).toFixed(3)} QOR` : "checking"}</span>
           </p>
+          {txs.fund && <TxLink hash={txs.fund} />}
           <div className="flex flex-wrap gap-2">
             <a className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line px-3 text-sm font-medium hover:bg-sunken" href={FAUCET_URL} target="_blank" rel="noopener noreferrer">
               Get test tokens <ExternalLink aria-hidden className="size-4" />
             </a>
+            <Button
+              size="sm"
+              loading={busy === "fund"}
+              loadingLabel="Waiting for QoreX"
+              onClick={() =>
+                void act("fund", async () => {
+                  setStatus("Approve the transfer in QoreX.");
+                  try {
+                    const res = await qorexSignAndBroadcast({
+                      chainId: CHAIN_ID,
+                      messages: [
+                        {
+                          typeUrl: "/cosmos.bank.v1beta1.MsgSend",
+                          value: MsgSend.encode({ fromAddress: session.qorexAddress, toAddress: account.address, amount: [{ denom: FEE_DENOM, amount: "2000000" }] }).finish(),
+                        },
+                      ],
+                      memo: "Unveil: fund encryption account",
+                    });
+                    if (res.code !== 0) throw new Error(`QoreX transfer refused with code ${res.code}.`);
+                    setTxs((t) => ({ ...t, fund: res.txHash }));
+                    setStatus("Transaction sent. Waiting for confirmation on Diana.");
+                    await waitForCommit(env.rest, res.txHash);
+                  } catch (err) {
+                    if (isQorexRejection(err)) throw new Error("Transfer declined in QoreX. Nothing was sent.");
+                    throw err;
+                  }
+                })
+              }
+            >
+              Fund 2 QOR from QoreX
+            </Button>
             <Button variant="secondary" size="sm" icon={<RefreshCw aria-hidden />} onClick={() => void check()}>
               Check balance
             </Button>
