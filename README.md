@@ -79,7 +79,7 @@ sequenceDiagram
 |---|---|---|
 | Unit tests (crypto core, canonical records, verifier) | 40 passed | `pnpm test` |
 | Security integration tests against Postgres and S3 storage | 10 passed | `pnpm test:integration` |
-| Live Diana scenarios L1 to L5 | See [docs/verification.md](docs/verification.md) | `pnpm test:live` |
+| Live Diana scenarios L1 to L5 against the production deployment | 20 of 20 passed, every transaction linked in [docs/verification.md](docs/verification.md) | `pnpm test:live` with `APP_ORIGIN` and `API_BASE` set to the deployment |
 | Live V1 and V2 receipts verified from the CLI | Overall VALID, content match valid | `pnpm verify-receipt --receipt receipt.json --package disclosure.zip` |
 
 ## How it is built

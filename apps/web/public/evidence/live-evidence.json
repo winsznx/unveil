@@ -1,0 +1,221 @@
+{
+  "generatedAt": "2026-12-02T20:32:08.962Z",
+  "chainId": "qorechain-diana",
+  "origin": "https://unveil-disclosure.vercel.app",
+  "passed": 20,
+  "total": 20,
+  "cases": [
+    {
+      "id": "L1.0",
+      "title": "Fund and register PQ keys for test accounts",
+      "expected": "ML-DSA-87 on all, ML-KEM-1024 on dedicated accounts",
+      "observed": "0 registration transactions",
+      "pass": true,
+      "ms": 33449,
+      "tx": []
+    },
+    {
+      "id": "L1.researcher",
+      "title": "Sign in and link researcher",
+      "expected": "hybrid sign-in, dual-signed link anchored, card verified",
+      "observed": "link active, card published",
+      "pass": true,
+      "ms": 7964,
+      "tx": []
+    },
+    {
+      "id": "L1.reviewer",
+      "title": "Sign in and link reviewer",
+      "expected": "hybrid sign-in, dual-signed link anchored, card verified",
+      "observed": "link active, card published",
+      "pass": true,
+      "ms": 1501,
+      "tx": []
+    },
+    {
+      "id": "L1.outsider",
+      "title": "Sign in and link outsider",
+      "expected": "hybrid sign-in, dual-signed link anchored, card verified",
+      "observed": "link active, card published",
+      "pass": true,
+      "ms": 1678,
+      "tx": []
+    },
+    {
+      "id": "L1.reviewer2",
+      "title": "Sign in and link reviewer2",
+      "expected": "hybrid sign-in, dual-signed link anchored, card verified",
+      "observed": "link active, card published",
+      "pass": true,
+      "ms": 3551,
+      "tx": []
+    },
+    {
+      "id": "L1.classical",
+      "title": "Classical-only sign-in is refused",
+      "expected": "422 SIGNATURE_INVALID",
+      "observed": "SIGNATURE_INVALID",
+      "pass": true,
+      "ms": 1031
+    },
+    {
+      "id": "L1.replay",
+      "title": "Replayed sign-in challenge is refused",
+      "expected": "422 CHALLENGE_INVALID",
+      "observed": "CHALLENGE_INVALID",
+      "pass": true,
+      "ms": 1407
+    },
+    {
+      "id": "L1.office",
+      "title": "Reviewer creates a test research office",
+      "expected": "root and genesis roster anchored",
+      "observed": "root finalized, roster finalized",
+      "pass": true,
+      "ms": 21134,
+      "tx": [
+        "300BC21BD6A53E40448AF1BF8C6FA2EF247E63FBFFEDB1894CDE038375335701",
+        "0D84A513DB120F9236287A57D8A195FDF1DD76ACD9A66807E581791EA8B53735"
+      ]
+    },
+    {
+      "id": "L4.invite",
+      "title": "Invite reviewer2, accept, publish roster",
+      "expected": "roster sequence 2 anchored",
+      "observed": "roster finalized",
+      "pass": true,
+      "ms": 25057,
+      "tx": [
+        "10EF677298D8267A733D6E22B6E659BF87BDCA72AA9CF0313D6366D91250329C"
+      ]
+    },
+    {
+      "id": "L2.submit",
+      "title": "Researcher seals and submits V1",
+      "expected": "submission anchored, version 1 awaiting review",
+      "observed": "operation finalized, digest 115f71030b91",
+      "pass": true,
+      "ms": 15097,
+      "tx": [
+        "AE3E9FB06EFBAC6401103627C4737574613AA51896FA47FD174D8D00809E1BA5"
+      ]
+    },
+    {
+      "id": "L2.ciphertext",
+      "title": "Server holds only ciphertext",
+      "expected": "stored object is a QoreSeal envelope, not the package",
+      "observed": "5520 bytes, no canary found",
+      "pass": true,
+      "ms": 635
+    },
+    {
+      "id": "L2.outsider",
+      "title": "Outsider cannot read metadata or decrypt",
+      "expected": "404 from API and open failure with outsider keys",
+      "observed": "api 404, decrypt failed",
+      "pass": true,
+      "ms": 9467
+    },
+    {
+      "id": "L3.ack1",
+      "title": "Reviewer opens V1 and acknowledges it",
+      "expected": "integrity verified, acknowledgement anchored",
+      "observed": "opened 1 file(s), ack finalized",
+      "pass": true,
+      "ms": 16986,
+      "tx": [
+        "3DEB18F1A0BA777B5CA8F5E183195E070E25DD868CD104B02271B7EBA05BE45B"
+      ]
+    },
+    {
+      "id": "L3.feedback",
+      "title": "Reviewer requests a revision with encrypted feedback",
+      "expected": "researcher decrypts the request",
+      "observed": "state revision_requested, text length 60",
+      "pass": true,
+      "ms": 4732
+    },
+    {
+      "id": "L3.submit2",
+      "title": "Researcher submits V2 with a changed field and file",
+      "expected": "V2 anchored; V1 receipt historic; V2 unacknowledged",
+      "observed": "V2 finalized; V1 ack confirmed_historic; V2 acks 0; state awaiting_review",
+      "pass": true,
+      "ms": 22344,
+      "tx": [
+        "202069CFAC098497011087021E93F1C2D55E662ECE5057413E5C758C58718764"
+      ]
+    },
+    {
+      "id": "L3.stale",
+      "title": "Acknowledging V1 after V2 is refused",
+      "expected": "409 STALE",
+      "observed": "STALE",
+      "pass": true,
+      "ms": 1024
+    },
+    {
+      "id": "L4.grant",
+      "title": "Assign reviewer2 and grant V2 through a re-sealed envelope",
+      "expected": "reviewer2 opens V2 via anchored grant and acknowledges",
+      "observed": "grant finalized, reviewer2 opened 2 files via grant, ack finalized",
+      "pass": true,
+      "ms": 20120,
+      "tx": [
+        "AF49C20D7C7DD4DC7FD0312EFCE37C1736D12F3A38A6F8E764EB9280A6415B9C",
+        "6C66BBF58E22409638987177296DC5BD63EB5954134C4D43CD70859C4713CA69"
+      ]
+    },
+    {
+      "id": "L5.receipts",
+      "title": "Export receipts and verify independently",
+      "expected": "V1 and V2 receipts valid against chain; tampered and mismatched fail",
+      "observed": "v1 valid/valid, v2 valid/valid, v1-with-v2-package invalid/invalid, tampered invalid",
+      "pass": true,
+      "ms": 40822
+    },
+    {
+      "id": "L5.rotate",
+      "title": "Researcher rotates the KEM key; V1 still opens with the old key",
+      "expected": "new registration; old version opens from keyring",
+      "observed": "rotated to index 4, registry matches, V1 opened true",
+      "pass": true,
+      "ms": 6068,
+      "tx": [
+        "70848A55AE90A295140A7A4BB49FF0BAE00892C2A9F0EC4A48DC0E4466EFC1DE"
+      ]
+    },
+    {
+      "id": "L4.revoke",
+      "title": "Remove reviewer2; future downloads refused",
+      "expected": "roster anchored, API refuses reviewer2",
+      "observed": "roster finalized, reviewer2 denied",
+      "pass": true,
+      "ms": 6180,
+      "tx": [
+        "AE19B82D8120738333A4A660F885DD8275D0DC43FE3B6AB45A9F538B6E75A784"
+      ]
+    }
+  ],
+  "timingsMs": {
+    "sign-in": [
+      7021,
+      811,
+      1209,
+      3013
+    ],
+    "submit-v1": [
+      15097
+    ],
+    "open": [
+      435
+    ],
+    "ack": [
+      16550
+    ],
+    "verify": [
+      13052,
+      14199
+    ]
+  }
+}
