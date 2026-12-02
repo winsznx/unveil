@@ -1,6 +1,7 @@
 import { encodeSecp256k1Pubkey } from "@cosmjs/amino";
 import { encodePubkey, makeAuthInfoBytes } from "@cosmjs/proto-signing";
 import { buildRegisterKemKeyMessage, describeKemRegistryError } from "@qorechain/qoreseal";
+import { MIN_GAS_PRICE_FLOOR_UQOR, fetchMinGasPriceUqor } from "@qorechain/sdk";
 import { buildRegisterPqKeyMessage, signHybrid, type SignBytesVersion, type SigningMode } from "@qorechain/qoresign";
 import { broadcastTx, simulateTx, submitWithSignBytesFallback } from "@qorechain/qoresign/network";
 import { CHAIN_ID, FEE_DENOM } from "@unveil/shared";
@@ -15,8 +16,39 @@ interface EncodedAny {
   value: Uint8Array;
 }
 
-/** Diana's minimum gas price is 0.1 uqor (official QoreSign example). */
-const feeFor = (gas: bigint): string => ((gas + 9n) / 10n).toString();
+interface GasPrice {
+  numerator: bigint;
+  denominator: bigint;
+}
+
+function parseDecimal(value: string): GasPrice {
+  const m = /^(\d+)(?:\.(\d+))?$/.exec(value.trim());
+  if (!m) throw new Error(`UNEXPECTED_GAS_PRICE ${value}`);
+  const frac = m[2] ?? "";
+  return { numerator: BigInt(`${m[1]}${frac}`), denominator: 10n ** BigInt(frac.length) };
+}
+
+const gasPriceCache = new Map<string, { price: GasPrice; at: number }>();
+
+/**
+ * The fee rate the chain enforces now, read through the QoreChain SDK, so a
+ * governance change to the minimum does not strand transactions. If the read
+ * fails, the SDK's published floor is used, which is the documented minimum.
+ */
+async function gasPrice(rest: string): Promise<GasPrice> {
+  const cached = gasPriceCache.get(rest);
+  if (cached && Date.now() - cached.at < 5 * 60_000) return cached.price;
+  let price: GasPrice;
+  try {
+    price = parseDecimal(await fetchMinGasPriceUqor({ rest }));
+  } catch {
+    price = parseDecimal(MIN_GAS_PRICE_FLOOR_UQOR);
+  }
+  gasPriceCache.set(rest, { price, at: Date.now() });
+  return price;
+}
+
+const feeFor = (gas: bigint, price: GasPrice): string => ((gas * price.numerator + price.denominator - 1n) / price.denominator).toString();
 /** A fee ceiling so a bad simulation cannot drain a test account. */
 const MAX_GAS = 2_000_000n;
 
@@ -50,6 +82,7 @@ async function signAndSend(
   const state = await accountState(rest, account.address);
   if (!state.exists) throw new Error("ACCOUNT_NOT_FUNDED");
   const bodyBytes = TxBody.encode(TxBody.fromPartial({ messages, memo })).finish();
+  const price = await gasPrice(rest);
   const sign = (gas: bigint, signBytesVersion?: SignBytesVersion) =>
     signHybrid({
       chainId: CHAIN_ID,
@@ -57,7 +90,7 @@ async function signAndSend(
       bodyBytes,
       authInfoBytes: makeAuthInfoBytes(
         [{ pubkey: encodePubkey(encodeSecp256k1Pubkey(account.classical.publicKey)), sequence: state.sequence }],
-        [{ denom: FEE_DENOM, amount: feeFor(gas) }],
+        [{ denom: FEE_DENOM, amount: feeFor(gas, price) }],
         Number(gas),
         undefined,
         undefined,
