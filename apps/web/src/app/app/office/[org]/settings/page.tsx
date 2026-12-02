@@ -41,7 +41,7 @@ export default function OfficeSettingsPage({ params }: { params: Promise<{ org: 
   return (
     <div className="mx-auto max-w-form space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Office settings</h1>
+        <h1 className="text-[1.875rem] leading-tight font-semibold tracking-[-0.025em]">Office settings</h1>
         <p className="text-muted">Changes require an administrator signature and publish a new policy version with a new signed roster. Submitted disclosures keep the policy they were made under.</p>
       </div>
       <UnlockGate reason="Unlock to sign the policy change.">

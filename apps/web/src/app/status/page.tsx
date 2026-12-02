@@ -56,7 +56,7 @@ export default function StatusPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-semibold">Network status</h1>
+            <h1 className="text-[2.5rem] leading-[1.08] font-medium tracking-[-0.03em] sm:text-[3.25rem]">Network status</h1>
             <p className="text-muted">Last checked at {checked ?? "never"}.</p>
           </div>
           <Button variant="secondary" icon={<RefreshCw aria-hidden />} loading={busy} onClick={() => void run()}>Check again</Button>

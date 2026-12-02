@@ -20,7 +20,7 @@ export default function ProfilePage() {
   if (!me.data) return null;
   return (
     <div className="mx-auto max-w-form space-y-6">
-      <h1 className="text-2xl font-semibold">Profile</h1>
+      <h1 className="text-[1.875rem] leading-tight font-semibold tracking-[-0.025em]">Profile</h1>
       <Card title="Accounts" titleAs="h2">
         <div className="space-y-4">
           <CopyField label="QoreX account (sign-in)" value={me.data.qorexAddress} />

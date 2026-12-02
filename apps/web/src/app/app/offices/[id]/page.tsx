@@ -22,7 +22,7 @@ export default function OfficeProfilePage({ params }: { params: Promise<{ id: st
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">{office.publicName}</h1>
+          <h1 className="text-[1.875rem] leading-tight font-semibold tracking-[-0.025em]">{office.publicName}</h1>
           <div className="mt-2 flex flex-wrap gap-2">
             <Badge tone="warning">Test office, self-attested. Not a verified institution.</Badge>
             {!office.active && <Badge tone="danger">This office is not accepting disclosures.</Badge>}

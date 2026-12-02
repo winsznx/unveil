@@ -20,7 +20,7 @@ export default function OfficesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Research offices</h1>
+        <h1 className="text-[1.875rem] leading-tight font-semibold tracking-[-0.025em]">Research offices</h1>
         <p className="text-muted">Each office publishes a signed roster of recipients, anchored on Diana. Offices here are self-attested test offices, not verified institutions.</p>
       </div>
       <div className="max-w-sm">

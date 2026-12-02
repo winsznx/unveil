@@ -60,7 +60,7 @@ export default function NewDisclosurePage() {
   return (
     <div className="mx-auto max-w-form space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">New invention disclosure</h1>
+        <h1 className="text-[1.875rem] leading-tight font-semibold tracking-[-0.025em]">New invention disclosure</h1>
         <p className="text-muted">Choose your research office, complete the form and seal it on this device.</p>
       </div>
       <Suspense>

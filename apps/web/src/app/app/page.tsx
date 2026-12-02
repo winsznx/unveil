@@ -37,7 +37,7 @@ export default function OverviewPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">Overview</h1>
+          <h1 className="text-[1.875rem] leading-tight font-semibold tracking-[-0.025em]">Overview</h1>
           <p className="text-muted">Your disclosures, office work and key status.</p>
         </div>
         {ready && <ButtonLink href="/app/disclosures/new" icon={<FilePlus2 aria-hidden />}>Start a disclosure</ButtonLink>}
@@ -49,16 +49,16 @@ export default function OverviewPage() {
       )}
       {ready && <Invitations />}
       <div className="grid gap-4 md:grid-cols-3">
-        <Card title="Key status" titleAs="h2" padding="md">
+        <Card title="Key status" titleAs="h2" padding="md" className="bg-[#f3f6f7]">
           <p className="flex items-center gap-2 text-sm"><KeyRound aria-hidden className="size-4 text-muted" />{account ? "Unlocked on this device" : "Locked"}</p>
           <p className="mt-1 text-xs text-muted">{ready ? "Recipient key registered and linked." : "Setup incomplete."}</p>
           <Link className="mt-2 inline-flex min-h-11 items-center text-sm text-primary underline" href="/app/settings/keys">Keys and backup</Link>
         </Card>
-        <Card title="Awaiting acknowledgement" titleAs="h2" padding="md">
+        <Card title="Awaiting acknowledgement" titleAs="h2" padding="md" className="bg-[#f3f6f7]">
           <p className="text-3xl font-semibold tabular-nums">{mine.data ? awaiting.length : "…"}</p>
           <p className="text-xs text-muted">Of your recent disclosures</p>
         </Card>
-        <Card title="Revision requested" titleAs="h2" padding="md">
+        <Card title="Revision requested" titleAs="h2" padding="md" className="bg-[#f3f6f7]">
           <p className="text-3xl font-semibold tabular-nums">{mine.data ? revisions.length : "…"}</p>
           <p className="text-xs text-muted">Respond by preparing a new version</p>
         </Card>

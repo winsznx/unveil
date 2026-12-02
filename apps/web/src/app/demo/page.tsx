@@ -31,7 +31,7 @@ export default async function DemoPage() {
     <PublicPage width="form">
       <div className="space-y-6">
         <div className="space-y-2">
-          <h1 className="text-3xl font-semibold">Demo and live evidence</h1>
+          <h1 className="text-[2.5rem] leading-[1.08] font-medium tracking-[-0.03em] sm:text-[3.25rem]">Demo and live evidence</h1>
           <p className="text-muted">A read-only record of real Diana transactions from the Unveil live test run, using synthetic sample material and test accounts. No signing keys are shared on this page.</p>
         </div>
         <section id="video" aria-labelledby="video-title">

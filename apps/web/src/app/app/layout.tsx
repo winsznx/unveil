@@ -1,7 +1,8 @@
 "use client";
 
 import { Building2, FilePlus2, Files, Inbox, KeyRound, LayoutDashboard, LogOut, Settings, ShieldCheck, UserRound, Users } from "lucide-react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { AppShell, type NavSection } from "@/components/shell/AppShell";
 import { Button } from "@/components/ui/Button";
@@ -17,6 +18,7 @@ interface MyOffices {
 export default function AppLayout({ children }: { children: ReactNode }) {
   const { session, env, signOut, account, lock } = useApp();
   const router = useRouter();
+  const pathname = usePathname();
   const active = session?.link?.status === "active";
   const offices = useLoad<MyOffices>(active ? () => env.api.get("/me/offices") : null, [active, env]);
   const notes = useLoad<{ unread: number }>(session ? () => env.api.get("/notifications?unread=true") : null, [session, env]);
@@ -64,10 +66,18 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     },
   ];
 
+  const crumbs = ["Workspace", ...crumbsFor(pathname, offices.data?.items ?? [])];
+  const short = (a: string) => `${a.slice(0, 10)}…${a.slice(-4)}`;
+
   return (
     <AppShell
       nav={nav}
-      title="Unveil workspace"
+      crumbs={crumbs}
+      identity={{
+        title: session.link ? short(session.link.dedicatedAddress) : short(session.qorexAddress),
+        subtitle: session.link?.status === "active" ? "Encryption account linked" : "Encryption account not ready",
+        initial: "U",
+      }}
       actions={
         account ? (
           <Button variant="secondary" size="sm" onClick={lock}>
@@ -75,23 +85,43 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </Button>
         ) : undefined
       }
-      account={
-        <div className="space-y-2 text-xs">
-          <p className="text-muted">QoreX account</p>
-          <p className="truncate font-mono text-ink" title={session.qorexAddress}>{session.qorexAddress}</p>
-          {session.link && (
-            <>
-              <p className="text-muted">Encryption account</p>
-              <p className="truncate font-mono text-ink" title={session.link.dedicatedAddress}>{session.link.dedicatedAddress}</p>
-            </>
-          )}
-          <Button variant="ghost" size="sm" fullWidth icon={<LogOut aria-hidden />} onClick={async () => { await signOut(); router.replace("/"); }}>
-            Sign out
-          </Button>
-        </div>
+      help={
+        <>
+          <span className="workspace-help-icon" aria-hidden="true"><KeyRound className="size-4" /></span>
+          <strong>{account ? "Keys unlocked in this tab." : "Keys stay on this device."}</strong>
+          <p>{account ? "They lock after 10 minutes without activity." : "Unlock only when you open, seal or sign."}</p>
+          <Link href="/app/settings/keys">Keys and backup <span aria-hidden="true">↗</span></Link>
+        </>
+      }
+      footerLinks={
+        <button type="button" className="workspace-settings w-full" onClick={async () => { await signOut(); router.replace("/"); }}>
+          <LogOut aria-hidden className="size-[18px]" />
+          Sign out
+        </button>
       }
     >
       {children}
     </AppShell>
   );
+}
+
+function crumbsFor(path: string, offices: { officeId: string; publicName: string }[]): string[] {
+  if (path === "/app") return ["Overview"];
+  const office = offices.find((o) => path.includes(o.officeId));
+  if (path.startsWith("/app/office/setup")) return ["Set up an office"];
+  if (office) {
+    if (path.endsWith("/inbox")) return [office.publicName, "Inbox"];
+    if (path.endsWith("/members")) return [office.publicName, "Members"];
+    if (path.endsWith("/settings")) return [office.publicName, "Settings"];
+    return [office.publicName, "Disclosure"];
+  }
+  if (path === "/app/disclosures") return ["My disclosures"];
+  if (path === "/app/disclosures/new") return ["My disclosures", "New disclosure"];
+  if (path.endsWith("/revise")) return ["My disclosures", "Prepare revision"];
+  if (path.startsWith("/app/disclosures/")) return ["My disclosures", "Disclosure"];
+  if (path === "/app/offices") return ["Research offices"];
+  if (path.startsWith("/app/offices/")) return ["Research offices", "Office"];
+  if (path.startsWith("/app/settings/keys")) return ["Account", "Keys and backup"];
+  if (path.startsWith("/app/settings/profile")) return ["Account", "Profile"];
+  return [];
 }

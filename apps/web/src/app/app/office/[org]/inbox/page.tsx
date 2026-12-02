@@ -32,7 +32,7 @@ export default function InboxPage({ params }: { params: Promise<{ org: string }>
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Office inbox</h1>
+          <h1 className="text-[1.875rem] leading-tight font-semibold tracking-[-0.025em]">Office inbox</h1>
           <p className="text-muted">References and states only. Contents open on your device if you are a recipient of that version.</p>
         </div>
         <Button variant="secondary" onClick={() => void inbox.reload()}>Refresh</Button>

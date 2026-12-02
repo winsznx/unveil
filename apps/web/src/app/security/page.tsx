@@ -8,7 +8,7 @@ export default function SecurityPage() {
   return (
     <PublicPage width="prose">
       <Prose>
-        <h1 className="text-3xl font-semibold">Security model</h1>
+        <h1 className="text-[2.5rem] leading-[1.08] font-medium tracking-[-0.03em] sm:text-[3.25rem]">Security model</h1>
         <p>Unveil is a Diana testnet demonstration. It has not been audited and is not FIPS certified. Use public or synthetic material only.</p>
         <h2>What is protected</h2>
         <ul>

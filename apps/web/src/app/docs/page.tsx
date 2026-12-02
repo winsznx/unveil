@@ -8,7 +8,7 @@ export default function DocsPage() {
   return (
     <PublicPage width="prose">
       <Prose>
-        <h1 className="text-3xl font-semibold">Documentation</h1>
+        <h1 className="text-[2.5rem] leading-[1.08] font-medium tracking-[-0.03em] sm:text-[3.25rem]">Documentation</h1>
         <p>An acknowledgement confirms that an authorized reviewer received an exact version. It is not patent filing, ownership, inventorship or approval of the invention.</p>
         <h2>1. Connect QoreX</h2>
         <p>Install the QoreX extension or open Unveil in the QoreX mobile browser with testnet enabled. Select Diana. Sign the one-time sign-in message. Your QoreX account needs its ML-DSA-87 key registered.</p>

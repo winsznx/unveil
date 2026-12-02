@@ -38,7 +38,7 @@ export default function KeysPage() {
   return (
     <div className="mx-auto max-w-form space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Keys and backup</h1>
+        <h1 className="text-[1.875rem] leading-tight font-semibold tracking-[-0.025em]">Keys and backup</h1>
         <p className="text-muted">Your encryption keys live only in an encrypted backup on this device and in files you download. There is no support reset.</p>
       </div>
       <Card title="Encrypted backup" titleAs="h2" description="Download it after every rotation. Old keys are required to open older versions.">

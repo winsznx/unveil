@@ -26,7 +26,7 @@ export default function DisclosuresPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">My disclosures</h1>
+          <h1 className="text-[1.875rem] leading-tight font-semibold tracking-[-0.025em]">My disclosures</h1>
           <p className="text-muted">Titles are encrypted. Open a disclosure and unlock your key to read its contents.</p>
         </div>
         <ButtonLink href="/app/disclosures/new" icon={<FilePlus2 aria-hidden />}>New disclosure</ButtonLink>

@@ -38,7 +38,7 @@ export default function VerifyPage() {
     <PublicPage width="form">
       <div className="space-y-6">
         <div className="space-y-2">
-          <h1 className="text-3xl font-semibold">Verify a receipt</h1>
+          <h1 className="text-[2.5rem] leading-[1.08] font-medium tracking-[-0.03em] sm:text-[3.25rem]">Verify a receipt</h1>
           <p className="text-muted">
             Checks an Unveil receipt in this browser against the Diana testnet. No login is needed and no file leaves your device: the page reads public transactions and keys directly from QoreChain nodes.
           </p>

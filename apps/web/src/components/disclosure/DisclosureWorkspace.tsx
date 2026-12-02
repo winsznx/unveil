@@ -103,7 +103,7 @@ export function DisclosureWorkspace({ disclosureId, initialVersion }: { disclosu
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <p className="font-mono text-sm text-muted">{d.opaqueReference}</p>
-          <h1 className="text-2xl font-semibold">{o ? o.opened.manifest.form.title : "Confidential invention disclosure"}</h1>
+          <h1 className="text-[1.875rem] leading-tight font-semibold tracking-[-0.025em]">{o ? o.opened.manifest.form.title : "Confidential invention disclosure"}</h1>
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={workflowStatus(d.workflowState)} />
             <Badge tone="warning">{d.officeName}, test office</Badge>

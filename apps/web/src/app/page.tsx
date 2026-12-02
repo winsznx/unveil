@@ -1,162 +1,351 @@
-import { ArrowRight, BadgeCheck, Building2, FileLock2, FlaskConical, KeyRound, ShieldCheck, UserRound } from "lucide-react";
 import Link from "next/link";
-import type { ReactElement } from "react";
-import { AckSchematic, OfficeSchematic, SealSchematic } from "@/components/landing/Schematics";
-import { PublicFooter } from "@/components/shell/PublicFooter";
-import { PublicHeader } from "@/components/shell/PublicHeader";
-import { MAIN_CONTENT_ID } from "@/components/shell/SkipLink";
-import { ButtonLink } from "@/components/ui/ButtonLink";
+import type { ReactElement, ReactNode } from "react";
+import { StepsPanel } from "@/components/landing/StepsPanel";
+import { MarketingFooter, MarketingHeader } from "@/components/shell/MarketingChrome";
+import { MAIN_CONTENT_ID, SkipLink } from "@/components/shell/SkipLink";
+import { TestnetBanner } from "@/components/shell/TestnetBanner";
+import "./marketing.css";
 
-function Section({ id, children, tone = "canvas" }: { id?: string; children: React.ReactNode; tone?: "canvas" | "surface" }) {
+function Mark({ tone = "accent", children }: { tone?: "accent" | "ink" | "soft"; children: ReactNode }) {
+  return <span className={`m-provider m-mark-${tone}`} aria-hidden="true"><b>{children}</b></span>;
+}
+
+function Badge({ keep = false, children }: { keep?: boolean; children: ReactNode }) {
+  return <span className={`m-badge ${keep ? "m-keep" : "m-close"}`}>{children}</span>;
+}
+
+function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <section id={id} className={tone === "surface" ? "border-y border-line bg-surface" : ""}>
-      <div className="mx-auto max-w-landing px-4 py-16 sm:px-6 md:py-20">{children}</div>
-    </section>
+    <span className="m-eyebrow">
+      <span className="m-small-mark" aria-hidden="true">✳</span>
+      {children}
+    </span>
   );
 }
 
-const STEPS = [
-  { title: "Choose your research office", body: "Pick an office whose signed roster lists its authorized recipients. Their encryption keys are checked on QoreChain before anything is sealed.", art: <OfficeSchematic /> },
-  { title: "Encrypt and submit on your device", body: "The form and attachments become one package, encrypted in your browser to those recipients. The service only stores the envelope.", art: <SealSchematic /> },
-  { title: "Receive an acknowledgement for that version.", body: "A reviewer opens the exact version, checks its integrity and signs a receipt for that digest. A later revision needs its own acknowledgement.", art: <AckSchematic /> },
+/** A sample of the disclosure workspace with synthetic values, not live data. */
+function DisclosureCard(): ReactElement {
+  return (
+    <div className="m-app-card">
+      <div className="m-app-head">
+        <span className="m-avatar" aria-hidden="true">U</span>
+        <div>
+          <strong>UNV-3F9A21C04B</strong>
+          <span>Confidential invention disclosure</span>
+        </div>
+        <span className="m-app-bell" aria-hidden="true">◔</span>
+      </div>
+      <div className="m-app-panel">
+        <div className="m-app-panel-top">
+          <span>Recipient keys verified on Diana</span>
+          <span className="m-app-chip">Hybrid</span>
+        </div>
+        <div className="m-app-readout">
+          <strong>2</strong>
+          <span>of 2 recipients ready</span>
+        </div>
+        <div className="m-app-rails" aria-label="Version history">
+          <div className="m-rail m-rail-preserved">
+            <span className="m-rail-line" aria-hidden="true" />
+            Version 1 · acknowledged
+          </div>
+          <div className="m-rail m-rail-closing">
+            <span className="m-rail-line" aria-hidden="true" />
+            Version 2 · awaiting acknowledgement
+          </div>
+        </div>
+        <div className="m-quick-actions">
+          <div><span className="m-quick-icon" aria-hidden="true">≡</span>Prepare</div>
+          <div><span className="m-quick-icon" aria-hidden="true">◈</span>Seal</div>
+          <div><span className="m-quick-icon" aria-hidden="true">↳</span>Submit</div>
+          <div><span className="m-quick-icon" aria-hidden="true">✓</span>Receipt</div>
+        </div>
+      </div>
+      <div className="m-app-grants">
+        <div className="m-app-grant">
+          <Mark>R</Mark>
+          <div>
+            <strong>Intake officer</strong>
+            <small>ML-KEM-1024 key, card signed</small>
+          </div>
+          <Badge keep>Recipient</Badge>
+        </div>
+        <div className="m-app-grant">
+          <Mark tone="ink">V</Mark>
+          <div>
+            <strong>Reviewer</strong>
+            <small>Assigned, opens through a grant</small>
+          </div>
+          <Badge keep>Granted</Badge>
+        </div>
+        <div className="m-app-grant">
+          <Mark tone="soft">O</Mark>
+          <div>
+            <strong>Outsider</strong>
+            <small>Not in the envelope</small>
+          </div>
+          <Badge>No access</Badge>
+        </div>
+      </div>
+      <div className="m-app-cta">
+        <span className="m-dot" aria-hidden="true">↳</span>
+        <div>
+          <strong>Encrypt and submit version 2</strong>
+          <small>Only the envelope leaves this device</small>
+        </div>
+        <span aria-hidden="true">›</span>
+      </div>
+    </div>
+  );
+}
+
+const SECURITY = [
+  {
+    mark: "K",
+    title: "Encrypted to registered keys",
+    type: "QoreSeal hybrid",
+    copy: "Each recipient publishes an ML-KEM-1024 key in the QoreChain registry. Your browser combines it with X25519, so the envelope holds unless both schemes are broken.",
+  },
+  {
+    mark: "S",
+    title: "Keys bound to accounts",
+    type: "QoreSign ML-DSA-87",
+    copy: "A recipient card ties the encryption key to the account's registered ML-DSA-87 and classical keys. A substituted key fails the check and the submission stops.",
+  },
+  {
+    mark: "D",
+    title: "Public commitments, private content",
+    type: "QoreChain Diana",
+    copy: "Diana records a hybrid-signed commitment to each version and acknowledgement. Addresses, timing and fees are public. Titles, files and comments are not.",
+  },
 ];
 
 export default function LandingPage(): ReactElement {
   return (
-    <div className="flex min-h-screen flex-col">
-      <PublicHeader />
-      <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex-1">
-        <Section>
-          <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
-            <div className="space-y-6">
-              <p className="text-sm font-semibold text-primary">For researchers and technology-transfer offices</p>
-              <h1 className="text-4xl font-semibold tracking-tight text-ink sm:text-5xl">Submit your invention before you publish.</h1>
-              <p className="max-w-xl text-lg text-muted">
-                Send unpublished designs, findings and supporting files to an authorized research office. Unveil encrypts them on your device and records a verifiable receipt for each submitted version.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <ButtonLink href="/connect" size="lg" icon={<FileLock2 aria-hidden />}>Start a disclosure</ButtonLink>
-                <ButtonLink href="/verify" size="lg" variant="secondary" icon={<BadgeCheck aria-hidden />}>Verify a receipt</ButtonLink>
+    <div className="marketing-site">
+      <SkipLink />
+      <TestnetBanner />
+      <MarketingHeader />
+
+      <main id={MAIN_CONTENT_ID} tabIndex={-1}>
+        <section className="m-hero m-container">
+          <Eyebrow>For researchers and technology-transfer offices</Eyebrow>
+          <h1>Submit your invention before you publish.</h1>
+          <p className="m-hero-description">
+            Send unpublished designs, findings and supporting files to an authorized research office. Unveil encrypts them on your device and records a verifiable receipt for each submitted version.
+          </p>
+          <div className="m-actions">
+            <Link className="m-button" href="/connect">Start a disclosure</Link>
+            <Link className="m-button m-button-secondary" href="/verify">
+              Verify a receipt <span aria-hidden="true">▷</span>
+            </Link>
+          </div>
+          <p className="m-hero-note">
+            <a href="#workspaces">For research offices</a>
+            <span aria-hidden="true">·</span>
+            Diana testnet demonstration. Do not upload confidential research.
+          </p>
+
+          <div className="m-hero-panels">
+            <div className="m-panel-art m-art-neutral">
+              <div className="m-float-card">
+                <span className="m-float-mark m-float-keep" aria-hidden="true">✓</span>
+                <div>
+                  <strong>Version 1 acknowledged</strong>
+                  <small>Reviewer signed this exact digest</small>
+                </div>
+                <span className="m-float-value">Receipt</span>
               </div>
-              <Link href="#offices" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary underline">
-                For research offices <ArrowRight aria-hidden className="size-4" />
-              </Link>
-              <p className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning-soft px-3 py-2 text-sm text-ink">
-                <FlaskConical aria-hidden className="size-4 shrink-0 text-warning" />
-                Diana testnet demonstration. Do not upload confidential research.
+              <div className="m-float-card">
+                <span className="m-float-mark m-float-close" aria-hidden="true">↳</span>
+                <div>
+                  <strong>Version 2 submitted</strong>
+                  <small>New files, new digest, not yet covered</small>
+                </div>
+                <span className="m-float-value">Awaiting</span>
+              </div>
+            </div>
+            <div className="m-panel-art m-art-cool m-app-stage">
+              <DisclosureCard />
+              <div className="m-bubbles" aria-hidden="true">
+                <span className="m-bubble">QoreSeal</span>
+                <span className="m-bubble">QoreSign</span>
+              </div>
+            </div>
+          </div>
+          <p className="m-sample-note">Sample workspace with synthetic values.</p>
+
+          <div className="m-stack-strip">
+            <p>Sign in with QoreX. Encrypt with QoreSeal. Commit on QoreChain Diana.</p>
+            <div>
+              <span><Mark>X</Mark>QoreX</span>
+              <i />
+              <span><Mark tone="ink">S</Mark>QoreSeal</span>
+              <i />
+              <span><Mark tone="soft">Q</Mark>QoreSign</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="problem" className="m-container m-section">
+          <div className="m-centered-heading">
+            <Eyebrow>Why it matters</Eyebrow>
+            <h2>Keep the invention confidential. Keep the submission record clear.</h2>
+            <p>
+              A new attachment or revised design should not silently replace what an office already received. Unveil keeps submitted versions separate and shows precisely which one the reviewer acknowledged.
+            </p>
+          </div>
+          <div className="m-three-up">
+            <article className="m-why-card">
+              <span className="m-why-icon" aria-hidden="true">↳</span>
+              <h3>Every version stands alone</h3>
+              <p>A revision gets its own digest and its own receipt. Nothing is overwritten.</p>
+              <div className="m-why-inner">
+                <h4>Version history</h4>
+                <div className="m-field">
+                  <span>Version 1 · a41c…07de</span>
+                  <div className="m-field-row">
+                    <strong>Acknowledged</strong>
+                    <span className="m-field-tag"><Mark>1</Mark>Kept</span>
+                  </div>
+                </div>
+                <div className="m-field">
+                  <span>Version 2 · 7f3e…c91a</span>
+                  <div className="m-field-row">
+                    <strong>Awaiting</strong>
+                    <span className="m-field-tag"><Mark tone="ink">2</Mark>New</span>
+                  </div>
+                </div>
+                <div className="m-why-meta">
+                  <span>Earlier acknowledgements</span>
+                  <span>never cover later versions</span>
+                </div>
+              </div>
+            </article>
+            <article className="m-why-card is-featured">
+              <span className="m-why-icon" aria-hidden="true">◈</span>
+              <h3>Readable only by the people you choose</h3>
+              <p>The office's signed roster names its recipients. Roles never grant decryption on their own, and the service only ever holds ciphertext.</p>
+              <div className="m-why-art m-envelope">
+                <div className="m-envelope-row"><strong>Researcher</strong><span>Can open</span></div>
+                <div className="m-envelope-row"><strong>Intake officer</strong><span>Can open</span></div>
+                <div className="m-envelope-row"><strong>Reviewer</strong><span>After a grant</span></div>
+                <div className="m-envelope-row"><strong>Unveil service</strong><span>Ciphertext only</span></div>
+              </div>
+            </article>
+            <article className="m-why-card">
+              <span className="m-why-icon" aria-hidden="true">✓</span>
+              <h3>A receipt anyone can check</h3>
+              <p>Signatures, roster authority and chain evidence verify without logging in or uploading the invention.</p>
+              <div className="m-why-inner">
+                <div className="m-receipt-success">
+                  <span className="m-success-circle" aria-hidden="true">✓</span>
+                  <strong>Overall: valid</strong>
+                  <p>Signature and chain evidence verified</p>
+                </div>
+                <div className="m-receipt-lines">
+                  <span>Summary</span>
+                  <div><span>Submission on Diana</span><strong>Valid</strong></div>
+                  <div><span>Acknowledgement</span><strong>Valid</strong></div>
+                  <div><span>Local package</span><strong className="m-preserve-text">Matches</strong></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="how" className="m-container m-section">
+          <Eyebrow>How it works</Eyebrow>
+          <div className="m-section-heading">
+            <div>
+              <h2>From invention<br />to acknowledgement.</h2>
+            </div>
+            <p>
+              Choose your research office, encrypt and submit on your device, and receive an acknowledgement for that exact version. Each step is a signed record you can check later.
+            </p>
+          </div>
+          <StepsPanel />
+        </section>
+
+        <section id="workspaces" className="m-container m-section">
+          <Eyebrow>Two workspaces</Eyebrow>
+          <div className="m-section-heading">
+            <div>
+              <h2>One disclosure,<br />two clear workspaces.</h2>
+            </div>
+            <p>Researchers prepare and revise. Offices assign, review and acknowledge. Both see the same version history, and neither has to trust the other's copy.</p>
+          </div>
+          <div className="m-feature-grid">
+            <article className="m-feature">
+              <span className="m-feature-icon" aria-hidden="true">◎</span>
+              <h3>Researcher workspace</h3>
+              <p>Prepare the form, attach supporting files and respond to review.</p>
+              <div className="m-device">
+                <div className="m-device-status"><span>New disclosure</span><span>Step 6 of 6</span></div>
+                <h4>Review and seal version 2</h4>
+                <div className="m-device-rows">
+                  <div><Mark>F</Mark><div><strong>Form</strong><small>Invention, people, funding, public disclosure</small></div><Badge keep>Complete</Badge></div>
+                  <div><Mark tone="ink">A</Mark><div><strong>2 attachments</strong><small>Checked on this device</small></div><Badge keep>Ready</Badge></div>
+                  <div><Mark tone="soft">C</Mark><div><strong>Consent</strong><small>Recipients reviewed</small></div><Badge keep>Signed</Badge></div>
+                </div>
+              </div>
+              <Link className="m-button m-feature-cta" href="/connect?path=researcher">Researcher workspace</Link>
+            </article>
+            <article className="m-feature">
+              <span className="m-feature-icon" aria-hidden="true">≡</span>
+              <h3>Office workspace</h3>
+              <p>Assign authorized reviewers, request revisions and acknowledge the exact submission.</p>
+              <div className="m-device">
+                <div className="m-device-status"><span>Office inbox</span><span>3 open</span></div>
+                <h4>Needs a decision</h4>
+                <div className="m-device-rows">
+                  <div><Mark>1</Mark><div><strong>UNV-3F9A21C04B</strong><small>Version 2 received</small></div><Badge>Review</Badge></div>
+                  <div><Mark tone="ink">2</Mark><div><strong>UNV-7C1D0E9A55</strong><small>Revision requested</small></div><Badge>Waiting</Badge></div>
+                  <div><Mark tone="soft">3</Mark><div><strong>UNV-0B44E2F810</strong><small>Version 1 acknowledged</small></div><Badge keep>Done</Badge></div>
+                </div>
+              </div>
+              <Link className="m-button m-button-secondary m-feature-cta" href="/connect?path=office">Office workspace</Link>
+            </article>
+          </div>
+        </section>
+
+        <section id="security" className="m-integrations">
+          <div className="m-container">
+            <div className="m-centered-heading">
+              <Eyebrow>Security and evidence</Eyebrow>
+              <h2>The research stays off the public chain.</h2>
+              <p>
+                QoreSeal 0.1.0 is a pre-1.0 draft awaiting external review, and this is a testnet demonstration, not an audited system. A compromised browser, extension or recipient can still read what is shown on screen.
               </p>
             </div>
-            <div aria-hidden className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
-              <p className="font-mono text-xs text-muted">UNV-3F9A21C04B</p>
-              <p className="mt-1 text-lg font-semibold">Confidential invention disclosure</p>
-              <dl className="mt-5 space-y-3 text-sm">
-                <div className="flex justify-between gap-4 border-b border-line pb-3"><dt className="text-muted">Recipients</dt><dd>Intake officer, reviewer</dd></div>
-                <div className="flex justify-between gap-4 border-b border-line pb-3"><dt className="text-muted">Encryption</dt><dd>ML-KEM-1024 + X25519</dd></div>
-                <div className="flex justify-between gap-4 border-b border-line pb-3"><dt className="text-muted">Version 1</dt><dd className="text-success">Acknowledged</dd></div>
-                <div className="flex justify-between gap-4"><dt className="text-muted">Version 2</dt><dd className="text-info">Awaiting acknowledgement</dd></div>
-              </dl>
-              <p className="mt-5 text-xs text-muted">Illustration of the disclosure workspace layout.</p>
+            <div className="m-integration-cards">
+              {SECURITY.map((s) => (
+                <article key={s.title}>
+                  <Mark>{s.mark}</Mark>
+                  <h3>{s.title}</h3>
+                  <span>{s.type}</span>
+                  <p>{s.copy}</p>
+                </article>
+              ))}
             </div>
+            <Link className="m-button m-button-secondary" href="/security">Read the security model</Link>
           </div>
-        </Section>
+        </section>
 
-        <Section tone="surface">
-          <div className="grid gap-10 md:grid-cols-2 md:items-center">
-            <div className="space-y-4">
-              <h2 className="text-3xl font-semibold tracking-tight">Keep the invention confidential. Keep the submission record clear.</h2>
-              <p className="text-lg text-muted">A new attachment or revised design should not silently replace what an office already received. Unveil keeps submitted versions separate and shows precisely which one the reviewer acknowledged.</p>
-            </div>
-            <ol className="space-y-3" aria-label="Example version history">
-              <li className="flex items-center justify-between gap-4 rounded-xl border border-line bg-canvas p-4">
-                <div>
-                  <p className="font-semibold tabular-nums">Version 1 · acknowledged</p>
-                  <p className="font-mono text-xs text-muted">digest a41c…07de · receipt kept in history</p>
-                </div>
-                <BadgeCheck aria-hidden className="size-5 text-success" />
-              </li>
-              <li className="flex items-center justify-between gap-4 rounded-xl border border-primary/40 bg-primary-soft p-4">
-                <div>
-                  <p className="font-semibold tabular-nums">Version 2 · not yet acknowledged</p>
-                  <p className="font-mono text-xs text-muted">digest 7f3e…c91a · new files, new digest</p>
-                </div>
-                <KeyRound aria-hidden className="size-5 text-primary" />
-              </li>
-              <li className="text-sm text-muted">Earlier acknowledgements do not cover later versions.</li>
-            </ol>
-          </div>
-        </Section>
-
-        <Section>
-          <h2 className="text-3xl font-semibold tracking-tight">From invention to acknowledgement.</h2>
-          <ol className="mt-10 grid gap-6 md:grid-cols-3">
-            {STEPS.map((s, i) => (
-              <li key={s.title} className="flex flex-col rounded-2xl border border-line bg-surface p-6">
-                <span className="text-sm font-semibold tabular-nums text-primary">Step {i + 1}</span>
-                <h3 className="mt-1 text-lg font-semibold">{s.title}</h3>
-                <p className="mt-2 flex-1 text-sm text-muted">{s.body}</p>
-                <div className="mt-6">{s.art}</div>
-              </li>
-            ))}
-          </ol>
-        </Section>
-
-        <Section id="offices" tone="surface">
-          <h2 className="text-3xl font-semibold tracking-tight">One disclosure, two clear workspaces.</h2>
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border border-line bg-canvas p-6">
-              <UserRound aria-hidden className="size-6 text-primary" />
-              <h3 className="mt-3 text-xl font-semibold">Researchers</h3>
-              <p className="mt-2 text-muted">Prepare the form, attach supporting files and respond to review.</p>
-              <ButtonLink href="/connect?path=researcher" variant="secondary" className="mt-5">Researcher workspace</ButtonLink>
-            </div>
-            <div className="rounded-2xl border border-line bg-canvas p-6">
-              <Building2 aria-hidden className="size-6 text-primary" />
-              <h3 className="mt-3 text-xl font-semibold">Research offices</h3>
-              <p className="mt-2 text-muted">Assign authorized reviewers, request revisions and acknowledge the exact submission.</p>
-              <ButtonLink href="/connect?path=office" variant="secondary" className="mt-5">Office workspace</ButtonLink>
-            </div>
-          </div>
-        </Section>
-
-        <Section>
-          <div className="grid gap-10 md:grid-cols-[1fr_1.2fr]">
-            <div className="space-y-4">
-              <h2 className="text-3xl font-semibold tracking-tight">The research stays off the public chain.</h2>
-              <Link href="/security" className="inline-flex min-h-11 items-center gap-1 font-medium text-primary underline">
-                Read the security model <ArrowRight aria-hidden className="size-4" />
-              </Link>
-            </div>
-            <ul className="space-y-5">
-              <li className="flex gap-3">
-                <FileLock2 aria-hidden className="mt-1 size-5 shrink-0 text-primary" />
-                <p><span className="font-semibold">Encrypted to registered keys.</span> Each recipient publishes an ML-KEM-1024 key in the QoreChain registry. Your browser combines it with X25519 through QoreSeal, so the envelope stays protected unless both schemes are broken.</p>
-              </li>
-              <li className="flex gap-3">
-                <KeyRound aria-hidden className="mt-1 size-5 shrink-0 text-primary" />
-                <p><span className="font-semibold">Keys bound to accounts.</span> A recipient card ties the encryption key to the account's registered ML-DSA-87 key and classical key. A substituted key fails the check and submission stops.</p>
-              </li>
-              <li className="flex gap-3">
-                <ShieldCheck aria-hidden className="mt-1 size-5 shrink-0 text-primary" />
-                <p><span className="font-semibold">Public commitments, private content.</span> Diana records a hybrid-signed commitment to each version and acknowledgement. Addresses, timing and fees are public; titles, files and comments are not.</p>
-              </li>
-              <li className="rounded-lg border border-line bg-surface p-4 text-sm text-muted">
-                QoreSeal 0.1.0 is a pre-1.0 draft awaiting external review. This is a testnet demonstration, not an audited system. A compromised browser, extension or recipient can still read what is shown on screen.
-              </li>
-            </ul>
-          </div>
-        </Section>
-
-        <section className="bg-primary text-white">
-          <div className="mx-auto flex max-w-landing flex-col items-start gap-6 px-4 py-16 sm:px-6 md:flex-row md:items-center md:justify-between">
-            <h2 className="text-3xl font-semibold tracking-tight">Have a disclosure to prepare?</h2>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/connect" className="inline-flex min-h-11 items-center rounded-lg bg-white px-5 font-semibold text-primary hover:bg-primary-soft">Start a disclosure</Link>
-              <Link href="/verify" className="inline-flex min-h-11 items-center rounded-lg border border-white/60 px-5 font-semibold text-white hover:bg-white/10">Verify a receipt</Link>
+        <section className="m-container">
+          <div className="m-final">
+            <Eyebrow>Ready when you are</Eyebrow>
+            <h2>Have a disclosure to prepare?</h2>
+            <p>Connect QoreX, create your encryption account and send your first version to a research office.</p>
+            <div className="m-actions">
+              <Link href="/connect" className="m-button">Start a disclosure</Link>
+              <Link href="/verify" className="m-button m-button-secondary">Verify a receipt</Link>
             </div>
           </div>
         </section>
       </main>
-      <PublicFooter />
+
+      <MarketingFooter />
     </div>
   );
 }

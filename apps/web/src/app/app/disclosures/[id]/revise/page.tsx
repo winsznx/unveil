@@ -27,7 +27,7 @@ export default function RevisePage({ params }: { params: Promise<{ id: string }>
     <div className="mx-auto max-w-form space-y-6">
       <Link href={`/app/disclosures/${id}`} className="inline-flex min-h-11 items-center text-sm text-primary underline">Back to disclosure</Link>
       <div>
-        <h1 className="text-2xl font-semibold">Prepare a revision</h1>
+        <h1 className="text-[1.875rem] leading-tight font-semibold tracking-[-0.025em]">Prepare a revision</h1>
         <p className="text-muted">The previous version is decrypted on this device into a new draft. The submitted version stays unchanged and keeps its own receipt.</p>
       </div>
       {detail.loading && <LoadingBlock label="Loading disclosure" />}

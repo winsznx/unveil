@@ -1,17 +1,22 @@
 import type { ReactElement, ReactNode } from "react";
-import { PublicFooter } from "./PublicFooter";
-import { PublicHeader } from "./PublicHeader";
-import { MAIN_CONTENT_ID } from "./SkipLink";
+import "@/app/marketing.css";
+import { MarketingFooter, MarketingHeader } from "./MarketingChrome";
+import { MAIN_CONTENT_ID, SkipLink } from "./SkipLink";
+import { TestnetBanner } from "./TestnetBanner";
 
-export function PublicPage({ children, width = "landing" }: { children: ReactNode; width?: "landing" | "form" | "prose" }): ReactElement {
-  const max = width === "landing" ? "max-w-landing" : width === "form" ? "max-w-form" : "max-w-prose";
+const WIDTH = { landing: "max-w-[1200px]", form: "max-w-[880px]", prose: "max-w-[760px]" } as const;
+
+/** Public pages share the landing's header, footer, type and spacing. */
+export function PublicPage({ children, width = "landing" }: { children: ReactNode; width?: keyof typeof WIDTH }): ReactElement {
   return (
-    <div className="flex min-h-screen flex-col">
-      <PublicHeader />
-      <main id={MAIN_CONTENT_ID} tabIndex={-1} className={`mx-auto w-full flex-1 px-4 py-10 sm:px-6 ${max}`}>
+    <div className="marketing-site flex min-h-screen flex-col">
+      <SkipLink />
+      <TestnetBanner />
+      <MarketingHeader />
+      <main id={MAIN_CONTENT_ID} tabIndex={-1} className={`mx-auto w-full flex-1 px-6 pb-24 pt-16 sm:pt-20 ${WIDTH[width]}`}>
         {children}
       </main>
-      <PublicFooter />
+      <MarketingFooter />
     </div>
   );
 }

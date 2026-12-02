@@ -40,8 +40,8 @@ function ConnectInner() {
   return (
     <div className="mx-auto max-w-form space-y-6">
       <div className="space-y-2">
-        <p className="text-sm font-medium text-primary">{path === "office" ? "Office workspace" : "Researcher workspace"}</p>
-        <h1 className="text-3xl font-semibold text-ink">Connect QoreX</h1>
+        <span className="m-eyebrow"><span className="m-small-mark" aria-hidden="true">✳</span>{path === "office" ? "Office workspace" : "Researcher workspace"}</span>
+        <h1 className="text-[2.5rem] leading-[1.08] font-medium tracking-[-0.03em] sm:text-[3.25rem] text-ink">Connect QoreX</h1>
         <p className="text-muted">
           Sign in with your QoreX account on Diana testnet. Unveil asks for one message signature to prove you control the account. It never asks for your recovery phrase.
         </p>

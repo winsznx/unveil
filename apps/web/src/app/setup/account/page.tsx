@@ -335,7 +335,7 @@ export default function SetupAccountPage() {
     <PublicPage width="form">
       <div className="space-y-6">
         <div className="space-y-2">
-          <h1 className="text-3xl font-semibold text-ink">Set up your encryption account</h1>
+          <h1 className="text-[2.5rem] leading-[1.08] font-medium tracking-[-0.03em] sm:text-[3.25rem] text-ink">Set up your encryption account</h1>
           <p className="text-muted">QoreX cannot register encryption keys for websites, so Unveil uses a dedicated account that only you hold, linked to your QoreX identity with two signatures.</p>
         </div>
         {vault === null && <CreateOrRestore />}

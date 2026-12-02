@@ -29,7 +29,7 @@ export default function OfficeSetupPage() {
   return (
     <div className="mx-auto max-w-form space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Set up a research office</h1>
+        <h1 className="text-[1.875rem] leading-tight font-semibold tracking-[-0.025em]">Set up a research office</h1>
         <p className="text-muted">You become the office's first administrator, intake officer and reviewer. Two Diana transactions anchor the office trust root and its first signed roster.</p>
       </div>
       <Alert tone="warning" title="Test offices are self-attested.">

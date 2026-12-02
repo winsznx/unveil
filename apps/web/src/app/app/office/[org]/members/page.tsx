@@ -53,7 +53,7 @@ export default function MembersPage({ params }: { params: Promise<{ org: string 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Members</h1>
+        <h1 className="text-[1.875rem] leading-tight font-semibold tracking-[-0.025em]">Members</h1>
         <p className="text-muted">Every membership change publishes a new signed roster, anchored on Diana. Removing a reviewer does not erase documents they already opened.</p>
       </div>
       <UnlockGate reason="Unlock to sign invitations and roster changes.">

@@ -8,7 +8,7 @@ export default function PrivacyPage() {
   return (
     <PublicPage width="prose">
       <Prose>
-        <h1 className="text-3xl font-semibold">Privacy</h1>
+        <h1 className="text-[2.5rem] leading-[1.08] font-medium tracking-[-0.03em] sm:text-[3.25rem]">Privacy</h1>
         <p>Unveil runs on the Diana testnet for demonstration. Do not submit confidential research or personal data you are not allowed to share.</p>
         <h2>What the service stores</h2>
         <ul>
