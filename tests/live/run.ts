@@ -378,6 +378,7 @@ async function main() {
       observed: `grant ${g.state}, reviewer2 opened ${o2.opened.manifest.files.length} files via grant, ack ${ack.state}`,
       pass: g.state === "finalized" && ack.state === "finalized" && o2.grantId !== null,
       tx: [g.txHash as string, ack.txHash as string],
+      value: true,
     };
   });
 
