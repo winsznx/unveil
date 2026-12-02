@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { accountLinks, chainAnchors, invitations, keyCards, memberships, officePolicies, offices, rosters, statements } from "@unveil/db";
+import { accessGrants, accountLinks, chainAnchors, invitations, keyCards, memberships, officePolicies, offices, rosters, statements } from "@unveil/db";
 import {
   DOMAINS,
   Hjson,
@@ -176,6 +176,12 @@ export function officeRoutes(app: FastifyInstance, ctx: AppContext) {
     const removed = cur.rosterJson.members.filter((m) => !body.roster.members.some((n) => n.linkId === m.linkId));
     const op = await ctx.db.transaction(async (tx) => {
       const statementId = await storeStatement(ctx, tx, accepted);
+      if (removed.length > 0) {
+        await tx
+          .update(accessGrants)
+          .set({ state: "revoked", revokedAt: new Date() })
+          .where(and(eq(accessGrants.officeId, req.params.id), inArray(accessGrants.recipientLinkId, removed.map((m) => m.linkId)), eq(accessGrants.state, "active")));
+      }
       for (const m of removed) {
         await tx
           .update(memberships)

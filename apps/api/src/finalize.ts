@@ -79,6 +79,19 @@ async function finalizeRoster(tx: Tx, op: OperationRow, anchorId: string): Promi
       await tx.update(memberships).set({ status: "revoked", revokedRosterId: rosterId }).where(eq(memberships.id, m.id));
     }
   }
+  const keptLinks = new Set(c.roster.members.map((m) => m.linkId));
+  const removedLinks = [...new Set(existing.map((m) => m.accountLinkId))].filter((id) => !keptLinks.has(id));
+  if (removedLinks.length > 0) {
+    const revoked = await tx
+      .update(accessGrants)
+      .set({ state: "revoked", revokedAt: new Date() })
+      .where(and(eq(accessGrants.officeId, c.officeId), inArray(accessGrants.recipientLinkId, removedLinks), eq(accessGrants.state, "active")))
+      .returning({ versionId: accessGrants.versionId });
+    for (const g of revoked) {
+      const [v] = await tx.select({ disclosureId: versions.disclosureId }).from(versions).where(eq(versions.id, g.versionId));
+      if (v) await appendEvent(tx, { officeId: c.officeId, disclosureId: v.disclosureId, eventType: "access_revoked", versionId: g.versionId, statementId: op.statementId, reasonCode: "MEMBER_REMOVED" });
+    }
+  }
   const have = new Set(existing.map((m) => `${m.accountLinkId}:${m.role}`));
   for (const m of c.roster.members) {
     for (const role of m.roles) {
