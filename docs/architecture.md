@@ -3,36 +3,34 @@
 Unveil keeps research plaintext and private keys on the participant's device. The service routes ciphertext and signed metadata; Diana holds public commitments.
 
 ```mermaid
-flowchart LR
-  subgraph Device[Participant browser]
-    UI[Next.js workspace]
-    QX[QoreX wallet]
-    V[Encrypted key vault<br/>IndexedDB]
-    C[QoreSeal + QoreSign<br/>in the page]
-    UI <--> QX
-    UI <--> V
-    UI <--> C
+flowchart TD
+  subgraph Device["Participant browser"]
+    UI["Next.js workspace"]
+    QX["QoreX wallet"]
+    V["Encrypted key vault"]
+    C["QoreSeal and QoreSign"]
   end
-  subgraph Service[Unveil service, no plaintext]
-    API[Fastify API /api/v1]
-    W[Worker: chain reconciliation,<br/>notifications, retention]
-    DB[(PostgreSQL metadata)]
-    S3[(Private bucket: ciphertext only)]
-    API <--> DB
-    API <--> S3
-    W <--> DB
-    W <--> S3
+  subgraph Service["Unveil service, no plaintext"]
+    API["Fastify API"]
+    W["Chain worker"]
+    DB[("Postgres metadata")]
+    S3[("Ciphertext bucket")]
   end
-  subgraph Diana[QoreChain Diana testnet]
-    REG[ML-DSA-87 and ML-KEM-1024 registries]
-    TX[Hybrid-signed native transactions]
+  subgraph Diana["QoreChain Diana"]
+    REG["Key registries"]
+    TX["Hybrid-signed transactions"]
   end
-  UI <-->|same origin HTTPS| API
-  C -->|read keys| REG
-  C -->|sign and broadcast| TX
-  W -->|inspectTransaction| TX
-  VER[Verifier: browser or CLI] --> REG
-  VER --> TX
+  UI --> QX
+  UI --> V
+  UI --> C
+  UI -->|"same-origin HTTPS"| API
+  API --> DB
+  API --> S3
+  W --> DB
+  C -.->|"read keys"| REG
+  C -->|"sign and broadcast"| TX
+  W -->|"inspect"| TX
+  VER["Receipt verifier"] -.-> TX
 ```
 
 ## Components

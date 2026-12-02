@@ -12,9 +12,21 @@ Submit unpublished designs, findings and supporting files to an authorized resea
 
 This is a testnet demonstration, not a patent filing service or an audited production system. Use public or synthetic sample material only.
 
-**Live app:** https://unveil-disclosure.vercel.app · **Verify a receipt:** https://unveil-disclosure.vercel.app/verify · **Live evidence:** https://unveil-disclosure.vercel.app/demo
+<p>
+  <a href="https://unveil-disclosure.vercel.app"><b>Live app</b></a> ·
+  <a href="https://unveil-disclosure.vercel.app/demo#video"><b>Demo video</b></a> ·
+  <a href="https://unveil-disclosure.vercel.app/verify"><b>Verify a receipt</b></a> ·
+  <a href="docs/verification.md"><b>Live Diana evidence: 20 of 20 passed</b></a> ·
+  <a href="docs/architecture.md"><b>Architecture</b></a>
+</p>
 
 ![Unveil landing page](docs/images/landing.png)
+
+| Open a sealed version | One receipt per exact version | Independent verification |
+|---|---|---|
+| ![Decrypted disclosure with integrity check](docs/images/workspace-open.png) | ![Version history with V1 acknowledgement kept as historic](docs/images/version-history.png) | ![Receipt verified against Diana](docs/images/receipt-verified.png) |
+
+All three are frames from the production deployment with synthetic sample data.
 
 ## What it is
 
@@ -35,21 +47,31 @@ Unveil encrypts each version on the researcher's device to recipient keys regist
 ## How it works
 
 ```mermaid
-sequenceDiagram
-  actor R as Researcher browser
-  participant A as Unveil API
-  participant Q as QoreChain Diana
-  actor T as Reviewer browser
-  R->>A: Reserve next version (roster and recipient cards)
-  R->>Q: Read registered ML-KEM-1024 and ML-DSA-87 keys
-  Note over R: Verify cards, build package, seal with QoreSeal hybrid
-  R->>A: Upload ciphertext only, signed submission statement
-  R->>Q: Hybrid-signed anchor, memo = statement digest
-  A->>Q: Confirm transaction, signer, memo, PQ layer
-  T->>A: Download ciphertext
-  Note over T: Check digest, decrypt, verify manifest and files
-  T->>Q: Hybrid-signed acknowledgement anchor
-  A->>Q: Confirm, then record receipt for that exact version
+flowchart TD
+  subgraph R["Researcher browser"]
+    R1["Fill form, attach files"] --> R2["Check recipient keys"]
+    R2 --> R3["Seal with QoreSeal hybrid"]
+    R3 --> R4["Sign submission"]
+  end
+  subgraph S["Unveil service"]
+    S1["Store ciphertext only"]
+    S2["Confirm anchor, record version"]
+  end
+  subgraph Q["QoreChain Diana"]
+    Q1["ML-KEM and ML-DSA registries"]
+    Q2["Hybrid-signed anchor tx"]
+  end
+  subgraph T["Reviewer browser"]
+    T1["Download, check digest"] --> T2["Decrypt, verify files"]
+    T2 --> T3["Sign acknowledgement"]
+  end
+  R2 -.-> Q1
+  R3 --> S1
+  R4 --> Q2
+  Q2 --> S2
+  S1 --> T1
+  T3 --> Q2
+  V["Anyone: verify a receipt"] -.-> Q2
 ```
 
 1. A research office publishes a signed roster of recipients. Each recipient's ML-KEM-1024 key is in the QoreChain KEM registry and bound to their account by a recipient card signed under both account keys.
@@ -58,6 +80,17 @@ sequenceDiagram
 4. A 1 uqor hybrid-signed self-send carries the statement digest in its memo. The worker accepts it only after checking the committed transaction.
 5. A reviewer opens the version, the browser checks every digest before display, and the reviewer signs an acknowledgement of that exact version, anchored the same way.
 6. A revision gets a new digest and a new receipt. The earlier acknowledgement stays in history and never covers it.
+
+## Encrypted Apps requirements, with proof
+
+Each requirement maps to the code that implements it and a Diana transaction from the production run in [docs/verification.md](docs/verification.md).
+
+| Requirement | How Unveil meets it | Code | On Diana |
+|---|---|---|---|
+| ML-KEM-1024 | Every disclosure, grant, comment and draft is a QoreSeal hybrid envelope (ML-KEM-1024 + X25519); `mlkem`-only mode is never used | [`packages/crypto/src/seal.ts`](packages/crypto/src/seal.ts) | Submission [`AE3E9FB06E…`](https://explore.qore.network/tx/AE3E9FB06EFBAC6401103627C4737574613AA51896FA47FD174D8D00809E1BA5) |
+| Registered recipient keys | Recipients publish keys with `MsgRegisterKEMKey`; senders re-read the registry before sealing and never use a cached key | [`packages/qorechain/src/statements.ts`](packages/qorechain/src/statements.ts), [`tx.ts`](packages/qorechain/src/tx.ts) | KEM registration [`FF8A040E75…`](https://explore.qore.network/tx/FF8A040E7552134B240978A5DB48EBA78EBAF10B19B6F7490515B33A484C6C9A), rotation [`70848A55AE…`](https://explore.qore.network/tx/70848A55AE90A295140A7A4BB49FF0BAE00892C2A9F0EC4A48DC0E4466EFC1DE) |
+| ML-DSA binding | ML-DSA-87 keys registered with proof of possession; recipient cards signed under both account keys; every statement and anchor hybrid-signed and checked against the registry | [`apps/api/src/signed.ts`](apps/api/src/signed.ts), [`packages/qorechain/src/chain.ts`](packages/qorechain/src/chain.ts) | PQC key registration [`0289D617A9…`](https://explore.qore.network/tx/0289D617A9DD079AD8C049C8C2714CC5701ADF2814D1515CFF508F5FC90C1A1E), acknowledgement [`3DEB18F1A0…`](https://explore.qore.network/tx/3DEB18F1A0BA777B5CA8F5E183195E070E25DD868CD104B02271B7EBA05BE45B) |
+| Client-side seal and open | Sealing and opening run in the browser; the service stores ciphertext and checks only its digest; the live suite confirms no plaintext canary reaches storage | [`packages/client/src/flows.ts`](packages/client/src/flows.ts), [`apps/web/src/components/disclosure`](apps/web/src/components/disclosure) | Re-sealed grant [`AF49C20D7C…`](https://explore.qore.network/tx/AF49C20D7C7DD4DC7FD0312EFCE37C1736D12F3A38A6F8E764EB9280A6415B9C) |
 
 ## Key features
 
@@ -80,7 +113,11 @@ sequenceDiagram
 | Unit tests (crypto core, canonical records, verifier) | 40 passed | `pnpm test` |
 | Security integration tests against Postgres and S3 storage | 10 passed | `pnpm test:integration` |
 | Live Diana scenarios L1 to L5 against the production deployment | 20 of 20 passed, every transaction linked in [docs/verification.md](docs/verification.md) | `pnpm test:live` with `APP_ORIGIN` and `API_BASE` set to the deployment |
-| Live V1 and V2 receipts verified from the CLI | Overall VALID, content match valid | `pnpm verify-receipt --receipt receipt.json --package disclosure.zip` |
+| Live V1 and V2 receipts verified from the CLI | Overall VALID, content match valid; a mismatched package and a tampered receipt are rejected | `pnpm verify-receipt --receipt receipt.json --package disclosure.zip` |
+
+## Built during the fest
+
+Everything in this repository was written during Build Before Q-Day, starting from an empty repository on 2 December 2026, with the history kept as it happened (see the commit log and [AI_USAGE.md](AI_USAGE.md)). Reused, with credit: the QoreChain kits (QoreSeal, QoreSign and the QoreChain packages they depend on), the open-source libraries listed below, and the design system of the author's earlier Closeout project, retuned for Unveil.
 
 ## How it is built
 
