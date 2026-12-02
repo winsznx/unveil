@@ -60,6 +60,8 @@ export interface ClientEnv {
   api: ApiClient;
   origin: string;
   rest: string;
+  /** Absolute API origin for direct ciphertext uploads when the web host's proxy limits body size. */
+  directUploadBase?: string;
   /** Persist the signed transaction before broadcast so a refresh can never cause a blind resend. */
   onPending?: (p: PendingTx) => void | Promise<void>;
 }
@@ -339,7 +341,17 @@ export async function uploadCiphertext(env: ClientEnv, kind: "draft" | "disclosu
     ciphertextHash: envelopeHash(envelope),
     officeId,
   });
-  await env.api.put(`/objects/${up.objectId}/content`, envelope, { "x-upload-token": up.uploadToken });
+  if (env.directUploadBase) {
+    const res = await fetch(`${env.directUploadBase}/api/v1/objects/${up.objectId}/content`, {
+      method: "PUT",
+      headers: { "content-type": "application/octet-stream", "x-upload-token": up.uploadToken },
+      body: envelope as unknown as BodyInit,
+      credentials: "omit",
+    });
+    if (!res.ok) throw new Error(`UPLOAD_FAILED ${res.status}`);
+  } else {
+    await env.api.put(`/objects/${up.objectId}/content`, envelope, { "x-upload-token": up.uploadToken });
+  }
   return up.objectId;
 }
 

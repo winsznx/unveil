@@ -26,3 +26,8 @@ test-results/
 *.tsbuildinfo
 .DS_Store
 *.log
+
+# VPS deployment secrets (generated on the server)
+deploy/.env.*
+deploy/seaweed-s3.vps.json
+.vercel

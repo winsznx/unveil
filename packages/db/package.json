@@ -3,12 +3,21 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "generate": "drizzle-kit generate",
-    "migrate": "node --import tsx src/migrate.ts"
+    "migrate": "node --env-file-if-exists=../../.env --import tsx src/migrate.ts"
   },
-  "dependencies": { "drizzle-orm": "0.45.4", "pg": "8.23.1", "tsx": "4.23.15" },
-  "devDependencies": { "@types/pg": "8.23.1", "drizzle-kit": "0.31.11" }
+  "dependencies": {
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1",
+    "tsx": "4.23.15"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1",
+    "drizzle-kit": "0.31.11"
+  }
 }

@@ -8,7 +8,7 @@
     "start": "node --import tsx src/main.ts",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json",
-    "storage:init": "node --import tsx src/storage-init.ts"
+    "storage:init": "node --env-file-if-exists=../../.env --import tsx src/storage-init.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1184.0",

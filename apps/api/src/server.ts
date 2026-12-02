@@ -27,6 +27,21 @@ export async function buildServer(ctx: AppContext) {
   await app.register(rateLimit, { global: true, max: 240, timeWindow: "1 minute" });
   app.addContentTypeParser("application/octet-stream", { parseAs: "buffer", bodyLimit: ctx.config.MAX_ENVELOPE_BYTES + 1024 }, (_req, body, done) => done(null, body));
 
+  const directUpload = /^\/api\/v1\/objects\/[0-9a-f-]{36}\/content$/;
+  app.addHook("onRequest", async (req, reply) => {
+    if (!directUpload.test(req.url) || req.headers.origin !== ctx.config.APP_ORIGIN) return;
+    reply.header("access-control-allow-origin", ctx.config.APP_ORIGIN);
+    reply.header("vary", "Origin");
+    if (req.method === "OPTIONS") {
+      reply
+        .header("access-control-allow-methods", "PUT")
+        .header("access-control-allow-headers", "content-type, x-upload-token")
+        .header("access-control-max-age", "600")
+        .status(204)
+        .send();
+    }
+  });
+
   app.addHook("onSend", async (_req, reply) => {
     reply.header("cache-control", "no-store");
     reply.header("x-content-type-options", "nosniff");

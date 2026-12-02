@@ -33,6 +33,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       api: new ApiClient({ baseUrl: "" }),
       origin: typeof window === "undefined" ? "" : window.location.origin,
       rest: DEFAULT_REST,
+      directUploadBase: process.env.NEXT_PUBLIC_API_DIRECT_ORIGIN || undefined,
       onPending: (p) => rememberPending(p.operationId, p),
     }),
     [],

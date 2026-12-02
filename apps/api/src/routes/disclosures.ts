@@ -27,7 +27,7 @@ import type { AppContext } from "../context.ts";
 import { ApiError, forbidden, notFound } from "../errors.ts";
 import { decodeCursor, page, parseBody } from "../http.ts";
 import { createOperation, findIdempotent, publicOperation } from "../operations.ts";
-import { activeRoles, requireActiveLink, requireSession, type SessionInfo } from "../session.ts";
+import { activeRoles, readSession, requireActiveLink, requireSession, type SessionInfo } from "../session.ts";
 import { acceptStatement, expectedMemo, storeStatement } from "../signed.ts";
 import { getCiphertext, putCiphertext } from "../storage.ts";
 import { currentRoster } from "./offices.ts";
@@ -422,11 +422,18 @@ export function disclosureRoutes(app: FastifyInstance, ctx: AppContext) {
     return { objectId: (o as { id: string }).id, uploadToken: token, uploadUrl: `/api/v1/objects/${(o as { id: string }).id}/content` };
   });
 
+  /**
+   * The upload token is a single-use, 32-byte capability bound to one staged
+   * object, its size and digest. It is enough on its own, so the browser can
+   * send large envelopes straight to the API instead of through the web
+   * host's proxy. With a session, the owner must also match.
+   */
   app.put<{ Params: { id: string } }>("/objects/:id/content", { bodyLimit: LIMITS.maxEnvelopeBytes + 1024 }, async (req) => {
-    const s = await requireSession(ctx, req);
+    if (!uuid.safeParse(req.params.id).success) throw notFound();
+    const s = await readSession(ctx, req);
     const token = req.headers["x-upload-token"];
     const [o] = await ctx.db.select().from(objects).where(eq(objects.id, req.params.id));
-    if (!o || o.ownerUserId !== s.userId) throw notFound();
+    if (!o || (s && o.ownerUserId !== s.userId)) throw notFound();
     if (o.state !== "staged" || typeof token !== "string" || createHash("sha256").update(token).digest("hex") !== o.uploadTokenHash) {
       throw new ApiError("CONFLICT", "This upload capability was already used or is invalid.");
     }

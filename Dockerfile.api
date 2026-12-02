@@ -1,0 +1,17 @@
+# syntax=docker/dockerfile:1.7
+# API and worker image. The web app is deployed separately.
+FROM node@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS build
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
+RUN corepack enable && corepack prepare pnpm@12.16.1 --activate
+WORKDIR /app
+COPY . .
+RUN pnpm install --frozen-lockfile --filter "@unveil/api..." --filter "@unveil/worker..." --filter "@unveil/db..."
+
+FROM node@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=build --chown=node:node /app /app
+USER node
+EXPOSE 4000
+HEALTHCHECK --interval=30s --timeout=5s CMD node -e "fetch('http://127.0.0.1:4000/api/v1/health/live').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+CMD ["node", "--import", "tsx", "apps/api/src/main.ts"]

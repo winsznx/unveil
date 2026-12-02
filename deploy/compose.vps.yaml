@@ -1,0 +1,64 @@
+# Unveil API, worker, Postgres and private S3-compatible storage on a VPS
+# behind an existing Caddy proxy that shares the `edge` network.
+name: unveil
+
+services:
+  migrate:
+    image: unveil-api:latest
+    command: ["node", "--import", "tsx", "packages/db/src/migrate.ts"]
+    env_file: .env.vps
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [internal]
+    restart: "no"
+
+  unveil-api:
+    image: unveil-api:latest
+    build: { context: .., dockerfile: Dockerfile.api }
+    env_file: .env.vps
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      storage: { condition: service_started }
+    networks: [internal, edge]
+    restart: unless-stopped
+    mem_limit: 768m
+
+  unveil-worker:
+    image: unveil-api:latest
+    command: ["node", "--import", "tsx", "apps/worker/src/main.ts"]
+    env_file: .env.vps
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    networks: [internal]
+    restart: unless-stopped
+    mem_limit: 512m
+
+  postgres:
+    image: postgres:17.6-alpine
+    env_file: .env.postgres
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [internal]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U unveil"]
+      interval: 3s
+      retries: 20
+
+  storage:
+    image: chrislusf/seaweedfs@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d
+    command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweed/s3.json -ip.bind=0.0.0.0
+    volumes:
+      - storagedata:/data
+      - ./seaweed-s3.vps.json:/etc/seaweed/s3.json:ro
+    networks: [internal]
+    restart: unless-stopped
+
+networks:
+  internal: {}
+  edge:
+    external: true
+    name: compose_default
+
+volumes:
+  pgdata: {}
+  storagedata: {}

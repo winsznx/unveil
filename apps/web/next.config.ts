@@ -1,7 +1,13 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
 
-const API_INTERNAL_URL = process.env.API_INTERNAL_URL ?? "http://127.0.0.1:4000";
+const isUrl = (v: string | undefined): v is string => !!v && /^https?:\/\/[^\s]+$/.test(v);
+// Vercel returns sensitive variables as a placeholder during local prebuilt builds, so only real URLs count.
+const API_INTERNAL_URL = [process.env.API_INTERNAL_URL, process.env.NEXT_PUBLIC_API_DIRECT_ORIGIN].find(isUrl) ?? "http://127.0.0.1:4000";
 const IS_DEV = process.env.NODE_ENV === "development";
+
+const API_DIRECT_ORIGIN = process.env.NEXT_PUBLIC_API_DIRECT_ORIGIN ?? "";
 
 const CHAIN_ENDPOINTS = [
   "https://api-testnet.qore.host",
@@ -19,7 +25,7 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self' ${CHAIN_ENDPOINTS.join(" ")}${IS_DEV ? " ws:" : ""}`,
+  `connect-src 'self' ${CHAIN_ENDPOINTS.join(" ")}${API_DIRECT_ORIGIN ? ` ${API_DIRECT_ORIGIN}` : ""}${IS_DEV ? " ws:" : ""}`,
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'none'",
@@ -37,7 +43,7 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  outputFileTracingRoot: path.join(path.dirname(fileURLToPath(import.meta.url)), "../.."),
   poweredByHeader: false,
   transpilePackages: ["@unveil/shared", "@unveil/crypto", "@unveil/qorechain", "@unveil/receipts", "@unveil/client"],
   // Encrypted envelopes are up to 44 MiB and pass through the same-origin proxy.
