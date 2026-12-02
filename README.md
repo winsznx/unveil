@@ -7,6 +7,7 @@
 ![Node 24](https://img.shields.io/badge/node-24-14232E.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-245A88.svg)
 ![QoreChain Diana](https://img.shields.io/badge/QoreChain-Diana%20testnet-935A10.svg)
+[![Live Diana suite](https://img.shields.io/badge/live%20Diana%20suite-20%2F20%20passed-176B46.svg)](docs/verification.md)
 
 Submit unpublished designs, findings and supporting files to an authorized research office. Unveil encrypts the disclosure on your device, records a commitment on QoreChain Diana, and lets an authorized reviewer acknowledge the exact version received. Later revisions require a new acknowledgement.
 
