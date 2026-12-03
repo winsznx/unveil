@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@scure/base": "2.4.0",
-    "@types/node": "24.19.4",
+    "@types/node": "26.6.11",
     "@unveil/api": "workspace:*",
     "@unveil/db": "workspace:*",
     "@unveil/shared": "workspace:*",
